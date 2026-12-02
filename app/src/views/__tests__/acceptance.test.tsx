@@ -361,6 +361,25 @@ describe('acceptance: every JSON row appears in the UI', () => {
     }
   })
 
+  it('overlays gray hatch stripes on maintainer-flagged bars', () => {
+    render(<App />)
+    const flagged = latestIntelligence.filter((e) => e.unusable)
+    expect(flagged.length).toBeGreaterThan(0)
+    const patterns = document.querySelectorAll('pattern[data-unusable-hatch]')
+    expect(patterns).toHaveLength(flagged.length)
+    for (const entry of flagged) {
+      const pattern = document.querySelector(`pattern[data-unusable-hatch="${entry.model}"]`)
+      expect(pattern, `hatch for ${entry.model}`).not.toBeNull()
+      const rects = pattern!.querySelectorAll('rect')
+      // Muted provider-color base + gray diagonal stripe (AA-style doubt).
+      expect(rects).toHaveLength(2)
+      expect(rects[0].getAttribute('fill')).toBe(entry.color)
+      expect(rects[1].getAttribute('fill')).toBe('#9e9e9e')
+    }
+    const css = Array.from(document.querySelectorAll('style')).map((s) => s.textContent).join('\n')
+    expect(css).toMatch(/fill:\s*url\(#\S*unusable-hatch-\d+\)/)
+  })
+
   it('lists every gpu.json row in the GPU table', () => {
     render(<App />)
     const table = screen.getByRole('table', { name: 'GPU Specifications' })
