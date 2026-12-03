@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { Box, Typography, useTheme } from '@mui/material'
 import { BarChart } from '@mui/x-charts/BarChart'
 
@@ -11,7 +12,7 @@ export interface BarChartEntry {
   score: number
   color?: string
   cost_usd?: number
-  /** Maintainer experiential warning: dashed warning bar, struck label. */
+  /** Maintainer experiential warning: dashed outline, gray hatch stripes, struck label. */
   unusable?: boolean
 }
 
@@ -75,6 +76,8 @@ export function IntelligenceBarChart({
   italicsForMissingCost = true,
 }: IntelligenceBarChartProps) {
   const theme = useTheme()
+  // Instance-unique prefix so multiple charts never share SVG pattern ids.
+  const hatchPrefix = `${useId().replace(/:/g, '')}-unusable-hatch`
   const fallbackColor = theme.palette.grey[500]
   // Fit more bars on screen than the original 52px bands while keeping labels readable.
   const chartWidth = Math.max(920, entries.length * 36)
@@ -102,8 +105,17 @@ export function IntelligenceBarChart({
     ),
   )
   // Rows the maintainer flags as unusable in practice despite their scores:
-  // strike the x-axis label and give the bar a dashed warning outline with a
-  // muted fill (same nth-of-type band-index technique as noDataTickSx).
+  // strike the x-axis label, dash the warning outline, and fill the bar with
+  // gray diagonal hatch stripes over the muted provider color (the same
+  // visual language AA uses for pending/estimated models — the measurement
+  // is shown, but marked as doubtful). SVG fills cannot be CSS gradients,
+  // so each flagged bar gets its own <pattern> in a hidden defs block and
+  // the bar's CSS fill references it (same nth-of-type band-index technique
+  // as noDataTickSx). The muted base lives inside the pattern, so the old
+  // fillOpacity on the bar itself is no longer needed.
+  const unusableHatches = entries.flatMap((entry, index) =>
+    entry.unusable ? [{ id: `${hatchPrefix}-${index}`, model: entry.model, color: colors[index] }] : [],
+  )
   const unusableSx = Object.fromEntries(
     entries.flatMap((entry, index) =>
       entry.unusable
@@ -118,7 +130,7 @@ export function IntelligenceBarChart({
                 stroke: theme.palette.error.main,
                 strokeWidth: 2,
                 strokeDasharray: '5 3',
-                fillOpacity: 0.45,
+                fill: `url(#${hatchPrefix}-${index})`,
               },
             ],
           ]
@@ -159,6 +171,25 @@ export function IntelligenceBarChart({
             '& .MuiChartsSurface-root': { touchAction: 'pan-x pan-y' },
           }}
         >
+          {/* Gray hatch patterns for maintainer-flagged bars (see unusableSx). */}
+          <svg aria-hidden="true" width="0" height="0" style={{ position: 'absolute' }}>
+            <defs>
+              {unusableHatches.map((hatch) => (
+                <pattern
+                  key={hatch.id}
+                  id={hatch.id}
+                  data-unusable-hatch={hatch.model}
+                  width="8"
+                  height="8"
+                  patternUnits="userSpaceOnUse"
+                  patternTransform="rotate(45)"
+                >
+                  <rect width="8" height="8" fill={hatch.color} fillOpacity="0.45" />
+                  <rect width="4" height="8" fill={theme.palette.grey[500]} fillOpacity="0.55" />
+                </pattern>
+              ))}
+            </defs>
+          </svg>
           {entries.length === 0 ? (
             <Box sx={{ minHeight: 240, display: 'grid', placeItems: 'center', color: 'text.secondary' }}>
               <Typography variant="body2">No models selected</Typography>
