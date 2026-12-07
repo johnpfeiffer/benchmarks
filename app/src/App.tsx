@@ -236,6 +236,7 @@ function DashboardPage() {
     { label: 'NVIDIA Kimi K3.1 Pro NVFP4 (Hugging Face)', href: 'https://huggingface.co/nvidia/Kimi-K3.1-Pro-NVFP4' },
     { label: 'vLLM recipe: Kimi K3.1 Pro', href: 'https://recipes.vllm.ai/moonshotai/Kimi-K3.1-Pro' },
     { label: 'vLLM recipe: Inkling 2 Small', href: 'https://recipes.vllm.ai/thinkingmachines/Inkling-2-Small' },
+    { label: 'Inco Splash — Apple-silicon engine (loads Unsloth GGUF + MLX)', href: 'https://github.com/incoai/splash' },
   ]
   const machineSources: DataSourceCredit[] = [
     { label: 'Daring Fireball: Mac configurations and pricing', href: 'https://daringfireball.net/2026/08/configurations_and_pricing_for_new_mac_minis_and_mac_studios' },

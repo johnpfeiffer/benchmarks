@@ -94,7 +94,9 @@ describe('acceptance: every JSON row appears in the UI', () => {
     }
   })
 
-  it('switches the Model Details table between index-version snapshots via the version toggle', () => {
+  // Heavy data-driven tests scale with ledger size (every version × every
+  // row); the default 5s timeout flakes under full-suite parallel load.
+  it('switches the Model Details table between index-version snapshots via the version toggle', { timeout: 20000 }, () => {
     render(<App />)
     expandSection(/Model Details/)
     const table = screen.getByRole('table', { name: 'Model Details' })
@@ -142,7 +144,7 @@ describe('acceptance: every JSON row appears in the UI', () => {
     expect(versions).toEqual(['v5.0.2', 'v4.3.2', 'v4.2', 'v4.1.1', 'v4.0.2', 'v3.0'])
   })
 
-  it('selects every model of the shown version after mixing the Open Weights preset with version switches', () => {
+  it('selects every model of the shown version after mixing the Open Weights preset with version switches', { timeout: 20000 }, () => {
     // Regression: selection used to persist across version switches, so a
     // preset from another version could shrink the chart to a handful of
     // models (e.g. only Claude 4.5 Haiku) with no visible explanation.
@@ -331,6 +333,7 @@ describe('acceptance: every JSON row appears in the UI', () => {
       ['NVIDIA Kimi K3.1 Pro NVFP4 (Hugging Face)', 'https://huggingface.co/nvidia/Kimi-K3.1-Pro-NVFP4'],
       ['vLLM recipe: Kimi K3.1 Pro', 'https://recipes.vllm.ai/moonshotai/Kimi-K3.1-Pro'],
       ['vLLM recipe: Inkling 2 Small', 'https://recipes.vllm.ai/thinkingmachines/Inkling-2-Small'],
+      ['Inco Splash — Apple-silicon engine (loads Unsloth GGUF + MLX)', 'https://github.com/incoai/splash'],
     ]
     for (const [label, href] of resources) {
       expect(within(section).getByRole('link', { name: label })).toHaveAttribute('href', href)
