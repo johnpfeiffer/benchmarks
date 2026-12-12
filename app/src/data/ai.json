@@ -33,9 +33,7 @@
   {"model":"Qwen3.8 27B (xhigh)","intelligence_score":20,"aa_version":"v5.0.2","cost_usd":2391.84,"provider":"Alibaba","open_weight":true,"color":"#F54F35","released":"2026-08-14"},
   {"model":"Inkling 2 Mini","intelligence_score":20,"aa_version":"v5.0.2","cost_usd":405.84,"provider":"Thinking Machines","open_weight":true,"color":"#676767","released":"2026-11-20"},
   {"model":"MiniMax-M3","intelligence_score":19,"aa_version":"v5.0.2","cost_usd":883.19,"provider":"MiniMax","open_weight":true,"color":"#EB3568","released":"2026-06-01"},
-  {"model":"Nanbeige4.3-3B","intelligence_score":15,"aa_version":"v5.0.2","provider":"Nanbeige","open_weight":true,"color":"#023c3e","released":"2026-12-10"},
   {"model":"Inkling","intelligence_score":13,"aa_version":"v5.0.2","cost_usd":1236.66,"provider":"Thinking Machines","open_weight":true,"color":"#676767","released":"2026-07-15"},
   {"model":"Nemotron 3 Ultra","intelligence_score":12,"aa_version":"v5.0.2","provider":"NVIDIA","open_weight":true,"color":"#86b737","released":"2026-06-04"},
-  {"model":"Gemini 3.5 Flash-Lite","intelligence_score":12,"aa_version":"v5.0.2","cost_usd":653.82,"provider":"Google","open_weight":false,"color":"#34A853","released":"2026-07-21"},
-  {"model":"MiniCPM5-15B-A2.5B","intelligence_score":11,"aa_version":"v5.0.2","provider":"OpenBMB","open_weight":true,"color":"#3B62EC","released":"2026-12-03"}
+  {"model":"Gemini 3.5 Flash-Lite","intelligence_score":12,"aa_version":"v5.0.2","cost_usd":653.82,"provider":"Google","open_weight":false,"color":"#34A853","released":"2026-07-21"}
 ]

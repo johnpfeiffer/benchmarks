@@ -106,6 +106,13 @@ re-propose:
 - StepFun (Step 5, Step 5 Preview): "nobodies that pay to play for
   benchmarking".
 - Ling / InclusionAI: "copycat mid".
+- Nanbeige and OpenBMB/MiniCPM (2026-12-12 second review): small-open
+  "record holder" framing ("best open under 20B / under 4B active") is
+  NOT a qualifying reason — a 15 or an 11 is just weak, and obscure labs
+  with terrible scores do not belong in the ledger. The small/strong bar
+  is set by models the maintainer actually runs locally (Qwen3.8 27B,
+  Inkling 2 Mini); a tiny model must clear that usefulness bar, not an
+  AA superlative. Their AA launch/superlative articles are vetoed too.
 Counter-example: Amazon Ergo was kept by explicit request ("leave it in
 just because they should be embarrassed") — a mid score is not itself a
 veto when the maintainer wants the record visible. Previously declined
