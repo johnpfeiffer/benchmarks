@@ -92,6 +92,27 @@ Artificial Analysis:
   chip intentionally keeps linking to the AA homepage (`intelligenceSource`)
   — only the footer entry changes.
 
+## Maintainer curation vetoes (apply before proposing additions)
+
+A measured score is necessary, not sufficient: the maintainer curates
+which measured models enter `ai.json`. Standing vetoes from the 2026-12-12
+curation review (PR #92) — apply them to future refreshes and do NOT
+re-propose:
+- MiniMax new releases (e.g. MiniMax-M4): "Chinese semi-open model that's
+  constantly mid". The legacy MiniMax-M3 row stays; no new MiniMax models.
+- Meta Muse Ember (all versions): "Meta's fake mid model". Other Muse rows
+  (Wonder Full, Spark 1.3) are unaffected. Its AA launch-analysis news
+  article was vetoed along with the model.
+- StepFun (Step 5, Step 5 Preview): "nobodies that pay to play for
+  benchmarking".
+- Ling / InclusionAI: "copycat mid".
+Counter-example: Amazon Ergo was kept by explicit request ("leave it in
+just because they should be embarrassed") — a mid score is not itself a
+veto when the maintainer wants the record visible. Previously declined
+without a standing family veto (re-propose only with a new reason):
+Solar Mini (Upstage), ERNIE, JoyAI, JT, Agnes, Mi:dm, Quasar,
+Mistral Large 4, LFM3, Beam 1.0, GPT-6.2 Astra (xhigh) variant.
+
 ## ai.json contract
 
 Row shape: `{ "model", "intelligence_score", "aa_version", "cost_usd"?,

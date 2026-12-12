@@ -71,6 +71,10 @@ Two learnings from the GPT-6.2 Astra/Sol backlash coverage (2026-11):
   the story changes — but permanent vetoes (CodeRabbit's AI-slop review,
   content farms/aggregators like gptunnel or mean.ceo, vendor marketing,
   anthropic.com/openai.com) still stand.
+- **A model veto at review also vetoes its launch-analysis entry.**
+  The AA Muse Ember 1.1 analysis (2026-12-08) was added then removed the
+  same day when the maintainer vetoed the model ("Meta's fake mid model"):
+  when a model is struck from a curation PR, strike its news coverage too.
 - **A representative sampling of credible practitioners is substance, not
   subjectivity.** Failure coverage qualifies when it names specific,
   reproducible behavioral symptoms (blocking follow-up questions, early
