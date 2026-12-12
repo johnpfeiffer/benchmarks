@@ -1,5 +1,6 @@
 [
   {"model":"Claude Fable 5.2 (max)","intelligence_score":65,"aa_version":"v5.0.2","cost_usd":22191.42,"provider":"Anthropic","open_weight":false,"color":"#cc785c","released":"2026-11-09"},
+  {"model":"GPT-6.3 Astra (max)","intelligence_score":64,"aa_version":"v5.0.2","cost_usd":5799.8,"provider":"OpenAI","open_weight":false,"color":"#1f1f1f","released":"2026-12-11"},
   {"model":"GPT-6.2 Astra (max)","unusable":true,"unusable_reason":"silly follow-up questions and instruction drift despite the benchmark score.","intelligence_score":62,"aa_version":"v5.0.2","cost_usd":4530.46,"provider":"OpenAI","open_weight":false,"color":"#1f1f1f","released":"2026-11-17"},
   {"model":"Gemini 4 Neon (xhigh)","intelligence_score":62,"aa_version":"v5.0.2","cost_usd":7787.91,"provider":"Google","open_weight":false,"color":"#34A853","released":"2026-11-18"},
   {"model":"Gemini 4 Carbon (high)","intelligence_score":60,"aa_version":"v5.0.2","cost_usd":8239.69,"provider":"Google","open_weight":false,"color":"#34A853","released":"2026-10-28"},
@@ -14,11 +15,16 @@
   {"model":"Muse Wonder Full (max)","intelligence_score":50,"aa_version":"v5.0.2","provider":"Meta","open_weight":false,"color":"#0089f4","released":"2026-10-12"},
   {"model":"Claude Fable 5.1 (max)","intelligence_score":49,"aa_version":"v5.0.2","cost_usd":13326.78,"provider":"Anthropic","open_weight":false,"color":"#cc785c","released":"2026-09-01"},
   {"model":"Kimi K3.1 Pro","intelligence_score":47,"aa_version":"v5.0.2","cost_usd":3152.8,"provider":"Moonshot AI","open_weight":true,"color":"#00B4D8","released":"2026-10-23"},
+  {"model":"MiniMax-M4 (max)","intelligence_score":47,"aa_version":"v5.0.2","cost_usd":1271.94,"provider":"MiniMax","open_weight":false,"color":"#EB3568","released":"2026-12-03"},
   {"model":"Claude Opus 5 (max)","unusable":true,"unusable_reason":"too verbose, uses way too many tokens = claudese","intelligence_score":44,"aa_version":"v5.0.2","cost_usd":9009.82,"provider":"Anthropic","open_weight":false,"color":"#cc785c","released":"2026-07-24"},
   {"model":"Qwen4 Max","intelligence_score":43,"aa_version":"v5.0.2","cost_usd":2394.31,"provider":"Alibaba","open_weight":false,"color":"#F54F35","released":"2026-11-16"},
   {"model":"GLM-5.4","intelligence_score":42,"aa_version":"v5.0.2","cost_usd":3497.15,"provider":"Z AI","open_weight":false,"color":"#1c7ff8","released":"2026-12-02"},
+  {"model":"Muse Ember 1.1 (max)","intelligence_score":41,"aa_version":"v5.0.2","cost_usd":73.72,"provider":"Meta","open_weight":false,"color":"#0089f4","released":"2026-12-08"},
+  {"model":"Step 5","intelligence_score":40,"aa_version":"v5.0.2","cost_usd":1096.84,"provider":"StepFun","open_weight":false,"color":"#00F5E7","released":"2026-11-30"},
+  {"model":"Amazon Ergo","intelligence_score":38,"aa_version":"v5.0.2","cost_usd":1417,"provider":"Amazon","open_weight":true,"color":"#FF9900","released":"2026-12-01"},
   {"model":"Muse Spark 1.3 (max)","intelligence_score":37,"aa_version":"v5.0.2","cost_usd":1905.84,"provider":"Meta","open_weight":false,"color":"#0089f4","released":"2026-09-02"},
   {"model":"Qwen3.8 Max 0902","intelligence_score":34,"aa_version":"v5.0.2","cost_usd":6357.86,"provider":"Alibaba","open_weight":false,"color":"#F54F35","released":"2026-09-02"},
+  {"model":"Ling 3.2 Flash","intelligence_score":33,"aa_version":"v5.0.2","cost_usd":480.56,"provider":"InclusionAI","open_weight":true,"color":"#4fb5ff","released":"2026-12-05"},
   {"model":"DeepSeek V4.1 Flash 1017 (max)","intelligence_score":32,"aa_version":"v5.0.2","cost_usd":520.63,"provider":"DeepSeek","open_weight":true,"color":"#2243e6","released":"2026-10-17"},
   {"model":"GLM-5.3 (max)","intelligence_score":32,"aa_version":"v5.0.2","cost_usd":3495.62,"provider":"Z AI","open_weight":true,"color":"#1c7ff8","released":"2026-08-18"},
   {"model":"Gemini 3.8 Flash (high)","intelligence_score":31,"aa_version":"v5.0.2","cost_usd":2389.73,"provider":"Google","open_weight":false,"color":"#34A853","released":"2026-09-02"},
@@ -31,7 +37,9 @@
   {"model":"Qwen3.8 27B (xhigh)","intelligence_score":20,"aa_version":"v5.0.2","cost_usd":2391.84,"provider":"Alibaba","open_weight":true,"color":"#F54F35","released":"2026-08-14"},
   {"model":"Inkling 2 Mini","intelligence_score":20,"aa_version":"v5.0.2","cost_usd":405.84,"provider":"Thinking Machines","open_weight":true,"color":"#676767","released":"2026-11-20"},
   {"model":"MiniMax-M3","intelligence_score":19,"aa_version":"v5.0.2","cost_usd":883.19,"provider":"MiniMax","open_weight":true,"color":"#EB3568","released":"2026-06-01"},
+  {"model":"Nanbeige4.3-3B","intelligence_score":15,"aa_version":"v5.0.2","provider":"Nanbeige","open_weight":true,"color":"#023c3e","released":"2026-12-10"},
   {"model":"Inkling","intelligence_score":13,"aa_version":"v5.0.2","cost_usd":1236.66,"provider":"Thinking Machines","open_weight":true,"color":"#676767","released":"2026-07-15"},
   {"model":"Nemotron 3 Ultra","intelligence_score":12,"aa_version":"v5.0.2","provider":"NVIDIA","open_weight":true,"color":"#86b737","released":"2026-06-04"},
-  {"model":"Gemini 3.5 Flash-Lite","intelligence_score":12,"aa_version":"v5.0.2","cost_usd":653.82,"provider":"Google","open_weight":false,"color":"#34A853","released":"2026-07-21"}
+  {"model":"Gemini 3.5 Flash-Lite","intelligence_score":12,"aa_version":"v5.0.2","cost_usd":653.82,"provider":"Google","open_weight":false,"color":"#34A853","released":"2026-07-21"},
+  {"model":"MiniCPM5-15B-A2.5B","intelligence_score":11,"aa_version":"v5.0.2","provider":"OpenBMB","open_weight":true,"color":"#3B62EC","released":"2026-12-03"}
 ]
