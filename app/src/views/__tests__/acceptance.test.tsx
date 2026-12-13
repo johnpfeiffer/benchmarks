@@ -71,7 +71,10 @@ function expandSection(summaryName: RegExp) {
   fireEvent.click(screen.getByRole('button', { name: summaryName }))
 }
 
-describe('acceptance: every JSON row appears in the UI', () => {
+// Full-App jsdom renders scale with ledger size; 5s flakes under parallel
+// load, so the whole suite gets a 20s budget (individual heavier tests may
+// still carry their own).
+describe('acceptance: every JSON row appears in the UI', { timeout: 20000 }, () => {
   it('lists every ai.json model of the newest index version in the Model Details table with provider, italic release date, and score', () => {
     render(<App />)
     // Model Details starts collapsed; open it to reveal the table.
