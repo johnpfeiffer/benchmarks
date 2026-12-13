@@ -1,6 +1,6 @@
 ---
 name: research-ai-models
-description: Research and update AI model benchmark data on the dashboard (app/src/data/ai.json Artificial Analysis intelligence scores). Use when asked to add a model, refresh scores for a new Artificial Analysis Intelligence Index version, verify a model's provider, open-weight status, release date, or bar color, or extract total Intelligence Index evaluation costs for a Pareto chart. For the Decision Index (decision.json) use the research-decision-index skill.
+description: Research and update individual Intelligence Index models on the dashboard (app/src/data/ai.json), and discover new model candidates (Decision models included — their rows are applied via research-decision-index). Use when asked to add a model, check for new models, verify a model's score/provider/open-weight status/release date/bar color, or extract its total Intelligence Index evaluation cost for a Pareto chart. For whole-index version refreshes (regrades, methodology revisions, historical snapshots and migrations) use refresh-intelligence-index.
 ---
 
 # Research AI Models
@@ -9,44 +9,14 @@ The dashboard tracks AI models in `app/src/data/ai.json` (Artificial
 Analysis Intelligence Index scores). News coverage of models is a separate
 concern handled by the `benchmark-news-lookup` skill.
 
-## Why the meticulous versioning and historical snapshots
+## Version refreshes are a separate skill
 
-The same rationale that makes open weights durable (see
-`research-ai-hardware/SKILL.md`) applies to the scores themselves: **a
-benchmark score is never a property of the model alone — it is a property
-of model × evaluation suite × date.** Each AA index version is a
-different ruler, so a number without its ruler and its date is not a
-measurement, just a rumor.
+Whole-index work — minor regrades, methodology revisions, whole-ledger
+retags, historical snapshots and migrations, and the rationale for frozen
+versioned ledgers — lives in `refresh-intelligence-index`. This skill is
+for individual models: discovering candidates, verifying one model's
+score/provider/weights/date/color/cost, and adding its row.
 
-When AA revises the index, two things are lost unless they are preserved
-deliberately: the old ruler's measurements (who scored what under
-v4.3.2), and the ability to tell **methodology change** apart from
-**capability change**. A model moving 45 → 19 across a revision did not
-get dumber; the exam changed. Without frozen per-version ledgers, that
-distinction is unrecoverable and "progress" becomes whatever the latest
-page says.
-
-That is why the rules here are strict and deliberate:
-
-- **Frozen, dated, append-only snapshots** (`ai-YYYY-MM-DD.json`,
-  `decision-YYYY-MM-DD.json`) are the ledger's durable artifacts, the
-  same role weight files play for open models: they let anyone go back
-  and re-examine the past instead of trusting a rewritten present. Never
-  scrub rows out of them — a snapshot documents what AA measured under
-  that version, and deprecated models remain visible in their era.
-- **Per-row `aa_version` + never copy a score across versions**: a 20 is
-  only a 20 within one ruler. Copying it across versions fabricates a
-  measurement that never happened.
-- **"Historical" is the control group, not nostalgia.** The version
-  toggle answers "what did we know, under which ruler, when?" — the
-  precondition for any honest claim of progress. For the calibrated
-  cross-ruler comparison itself, use AA's IRT-linked Progress Index
-  (the hardware table's Progress column), never raw scores across
-  snapshots.
-
-In short: open weights keep the *models* re-testable; frozen versioned
-ledgers keep the *measurements* re-readable. You need both to see
-progress instead of just change.
 ## Sources of truth
 
 For score, release-date, and total-cost research, fetch model pages through the
@@ -81,16 +51,8 @@ Artificial Analysis:
     PR body for the models you touch.
   - Pick the reasoning/max-effort variant consistent with existing naming
     (e.g. "with fallback" maps to the `(max)` suffix).
-- Index version articles (e.g. `.../articles/artificial-analysis-intelligence-index-v4-1-1`)
-  announce each score revision. When scores are refreshed for a new index
-  version, update the footer credit (`sources[0]` in `App.tsx`): both the
-  URL and the version number in its label
-  (`Artificial Analysis Intelligence Index vX.Y`). Link the announcement
-  article when one exists; a regrade without an article (e.g. v5.0.1) links
-  to the methodology page, whose version history is the version authority.
-  The lead chart's source
-  chip intentionally keeps linking to the AA homepage (`intelligenceSource`)
-  — only the footer entry changes.
+- Index-version handling (announcement articles, footer credit, methodology
+  version history) is documented in `refresh-intelligence-index`.
 
 ## Maintainer curation vetoes (apply before proposing additions)
 
@@ -119,6 +81,29 @@ veto when the maintainer wants the record visible. Previously declined
 without a standing family veto (re-propose only with a new reason):
 Solar Mini (Upstage), ERNIE, JoyAI, JT, Agnes, Mi:dm, Quasar,
 Mistral Large 4, LFM3, Beam 1.0, GPT-6.2 Astra (xhigh) variant.
+
+## Discovering new candidates
+
+Start here when the task is "check for new models":
+
+- **AA Progress-index payload** (`https://artificialanalysis.ai/evaluations/artificial-analysis-progress-index`)
+  embeds ~500 model records with slug, name, shortName, releaseDate and
+  progressIndex. Parse the `self.__next_f.push(...)` JSON chunks, filter
+  releaseDate to the window since the last refresh, and diff names
+  against ai.json — this finds models AA never wrote an article about.
+  It also surfaces **Decision-model** news indirectly via score movement,
+  but Decision rows themselves are applied by `research-decision-index`,
+  never by editing decision.json here.
+- **AA articles page** (`https://artificialanalysis.ai/articles`) for
+  launch analyses (also feeds `benchmark-news-lookup` candidates).
+- Verify EVERY candidate with `aa-model <slug> --json` before proposing:
+  measured vX.Y aggregate, provider, open_weights, released, precise cost.
+  No page or null aggregate = not a candidate (e.g. GLM-5.4 had no page
+  on 2026-11-24, scored 42 on 2026-12-07).
+- Present choices, never bulk-add: the maintainer's curation vetoes above
+  apply first, and the PR body must list both proposed additions and the
+  declined candidates with reasons (precedent: the 2026-12-12 curated
+  refresh, PR #92 — two review rounds cut 8 additions down to 2).
 
 ## ai.json contract
 
@@ -222,62 +207,10 @@ Add a model:
    `data.test.ts` holds only cross-file invariants (unique names, score
    order, color presence, release dates populated).
 
-Refresh scores for a new Intelligence Index version. Two shapes:
-
-- **Composition-changing version** (new/removed evaluations or weights,
-  e.g. v4.3.2 → v5.0): each superseded version moves into its own immutable
-  `app/src/data/ai-YYYY-MM-DD.json` snapshot file, so `app/src/data/ai.json`
-  holds only the new ledger. Follow the procedure below.
-- **Minor regrade of the same suite** (e.g. v5.0 → v5.0.1, CritPt v2
-  robustness fixes, 2026-11-04; v5.0.1 → v5.0.2, 2026-11-27, where Neon
-  61→62, Argon 50→51, Kimi K3.1 Pro 46→47, Inkling 12→13, DS V4.1 Flash
-  33→32, Qwen3.8-Flash-Next 29→28): an in-place retag of the whole ledger — no
-  archive file. AA regrades every measured model, so every kept row takes
-  the new tag; never leave rows at the old tag (the version toggle would
-  split one methodology into two blocks). Re-verify every row against its
-  model page under the new version: scores usually hold at integer
-  precision, but a regrade can move a total cost without moving the
-  displayed score (v5.0.1 moved Gemini 4 Argon $3,051.42 → $7,620.22 and
-  Claude Fable 5.1 $13,265.77 → $13,326.78 with scores unchanged). Steps 1,
-  3, and 6 below still apply (step 3's insertion list is just the newly
-  measured additions the maintainer selects).
-
-Full-refresh procedure:
-
-1. Fetch the leaderboard (Status: All) and the version article; confirm the
-   new tag (e.g. `v5.0`) from AA's methodology version history and from the
-   `benchmark_version` field of `aa-model --json` on a few model pages.
-2. Archive the superseded version's rows from `app/src/data/ai.json` into
-   `app/src/data/ai-YYYY-MM-DD.json` (dated by that snapshot's last capture
-   date) and wire the new backfill file into `app/src/App.tsx`,
-   `app/src/models/__tests__/data.test.ts`,
-   `app/src/views/__tests__/acceptance.test.tsx`, `architecture.md`, and
-   `README.md`.
-3. For every model with a published measured aggregate under the new version,
-   insert its row into `app/src/data/ai.json`: `ai-add "<model>" <new-score> "<provider>"
-   --aa-version=<vX.Y> [--cost=...]`. Refresh costs at the same time — a
-   cost pairs with the score of the same version. A current page's version
-   heading alone is not proof an older model has a new score: corroborate
-   the exact variant in the current index's full public model data with
-   non-null `intelligenceIndex` (the `intelligenceIndexIsEstimated` flag was
-   dropped from the payload in the 2026-11-04 v5.0.1 revision — before it,
-   also require `intelligenceIndexIsEstimated: false`).
-   A 404 on a previously working model slug usually means AA RENAMED the
-   page, not dropped the model: under v5.0.2 `qwen3-8-max-0902` →
-   `qwen3-8-max`, `deepseek-v4-pro-0813` → `deepseek-v4-pro`,
-   `nemotron-3-ultra` → `nvidia-nemotron-3-ultra-550b-a55b`. Corroborate
-   the rename by release date and score before swapping slugs.
-4. Models without that aggregate keep only their old rows in the dated
-   snapshot file (no row in `ai.json`). Never copy an old score into the
-   new version. A per-model old/new table documents a methodology change,
-   not a change in the model's capability on a constant scale.
-5. For leaderboard-missing models: check Status first, then ask the user
-   keep-vs-remove for each — never silently delete rows that
-   `hardware.json` or news still reference.
-6. Bump `PARETO_SNAPSHOT_AA_VERSION`, `PARETO_SNAPSHOT_VERSION`, and
-   `PARETO_SNAPSHOT_DATE` in `app/src/models/pareto.ts`, update the footer
-   article URL and label in `App.tsx` (`sources[0]` only) to the new
-   version, and the version mention in `architecture.md`.
+Refresh scores for a new Intelligence Index version (minor regrade or
+composition change, archives, Pareto/footer/test plumbing): follow
+`refresh-intelligence-index`. Per-model additions the refresh selects
+still use the "Add a model" procedure above.
 
 ## Extract total Intelligence Index evaluation costs
 
@@ -353,11 +286,9 @@ when requested and preserve their original labels and precision.
 For a requested data update, record the verified total on the model's
 `ai.json` row as `cost_usd` (the contract above); the Pareto chart's default
 snapshot derives automatically from costed rows in the pinned version block.
-When a refresh re-snapshots scores under a new index version, bump
-`PARETO_SNAPSHOT_AA_VERSION`, `PARETO_SNAPSHOT_VERSION`, and
-`PARETO_SNAPSHOT_DATE` in `app/src/models/pareto.ts` to the new version tag,
-version article, and
-the retrieval date. Keep provenance (source URL, retrieval date, precision)
+When a refresh re-snapshots scores under a new index version, the
+`PARETO_SNAPSHOT_*` constants in `app/src/models/pareto.ts` are bumped as
+part of `refresh-intelligence-index`. Keep provenance (source URL, retrieval date, precision)
 in the PR body or accompanying research notes. A skill-only request does not
 authorize changing benchmark data.
 

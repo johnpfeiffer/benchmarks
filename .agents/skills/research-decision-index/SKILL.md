@@ -14,7 +14,8 @@ calibration. This skill maintains that section's **data**: which rows are
 shown, their scores, their provider colors, and their index versions. It
 is not about using decision models in the application itself.
 
-Related skills: Intelligence Index models → `research-ai-models`; news
+Related skills: individual Intelligence models → `research-ai-models`;
+Intelligence version refreshes → `refresh-intelligence-index`; news
 coverage of decision models → `benchmark-news-lookup`; local GGUF sizes →
 `research-ai-hardware`.
 
