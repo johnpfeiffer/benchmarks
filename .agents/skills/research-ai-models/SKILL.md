@@ -1,6 +1,6 @@
 ---
 name: research-ai-models
-description: Research and update AI model benchmark data on the dashboard (app/src/data/ai.json Artificial Analysis intelligence scores; app/src/data/decision.json AA Decision Index rows). Use when asked to add a model, refresh scores for a new Artificial Analysis Intelligence Index version, verify a model's provider, open-weight status, release date, or bar color, or extract total Intelligence Index evaluation costs for a Pareto chart.
+description: Research and update AI model benchmark data on the dashboard (app/src/data/ai.json Artificial Analysis intelligence scores). Use when asked to add a model, refresh scores for a new Artificial Analysis Intelligence Index version, verify a model's provider, open-weight status, release date, or bar color, or extract total Intelligence Index evaluation costs for a Pareto chart. For the Decision Index (decision.json) use the research-decision-index skill.
 ---
 
 # Research AI Models
@@ -363,71 +363,10 @@ authorize changing benchmark data.
 
 ## Decision Index (decision.json)
 
-`app/src/data/decision.json` tracks AA's Decision Index (a separate index
-from the Intelligence Index, with its own conventions):
-
-- Data source is the evaluations page
-  (`https://artificialanalysis.ai/evaluations/artificial-analysis-decision-index`),
-  not `/models/<slug>` pages — `benchtool aa-model` is Intelligence Index
-  only. When readable page text omits values, fetch the public HTML (e.g.
-  `agent-browser read <url> --raw`). Decode the JSON argument of each
-  `self.__next_f.push(...)` script, join its string chunks, then parse the
-  bounded `contestants` array. Do not use nearby-name
-  regexes or global quote replacement to attribute nested objects.
-  Contestants carry `slug`, `kind`, `indexScore` (float), `creatorName`,
-  and `creatorColor`.
-- **The row set is the page's default decision-model chart selection**,
-  not the full payload: contestants with `kind: decisionModel` flagged
-  `isDefault: true` (the payload's `defaultSlugs` array was replaced by
-  this per-contestant flag in early November 2026). Some default
-  contestants are language-model
-  baselines, while the default "Include language models" switch is off.
-  The payload also retains unselected decision models (2026-11-04:
-  Jev 1.13, Decider v1.1 27B, Drex 1.5, Clef-Flash). The maintainer may
-  additionally exclude AA-default variants that add noise: dominated
-  cheap/fast variants in a class that is already cheap and fast (v1.0:
-  Decider Flash v1.2, Drex 2.0; v2.1: Decider Flash v1.3, Drex 2.0).
-  Cross-check the rendered legend when available and list every exclusion
-  in the file's `note` and the PR body.
-- Scores: payload floats, AA displays rounded integers ("Jev 1.13 leads
-  with 58" = indexScore 57.50). Store the integer using JavaScript
-  `Math.round` semantics, not banker's rounding. Cross-check current chart
-  labels; launch prose may describe an older selection.
-- Colors: every row carries one, decided at data-entry time — no
-  runtime recoloring. When the provider already exists in `ai.json`, reuse
-  that row's color so one company shows one color across both charts (e.g.
-  OpenAI is `#1f1f1f` in both files). Otherwise store AA's `creatorColor`;
-  when AA ships a shared placeholder (2026-11-04: four creators at
-  `#000000`), substitute the vendor's own brand color from its website and
-  record the substitution in the file's `note` and the PR body (precedent:
-  the 2026-11-14 brand-color reseed of Liquid AI, Subquadratic, Nace.AI,
-  and Fastino).
-- Verify `aa_version` against the explicit **Version History** at
-  `https://artificialanalysis.ai/methodology/decision-index` (v2.1 as of
-  2026-11-18). Score movement or a changed selection alone does not prove
-  a methodology revision. Point the file's `methodology` metadata there;
-  the dashboard's Source link remains the launch article. Every row carries
-  a per-row `aa_version` tag (shape-checked by `MODEL-AA-VERSION`). When
-  the index version changes, archive the outgoing version's rows into
-  `app/src/data/decision-YYYY-MM-DD.json` (dated by that version's
-  `captured` date, per-row tags added at archival), refresh
-  `decision.json` to hold only the new version, and wire the new snapshot
-  into `app/src/App.tsx`, `app/src/models/__tests__/data.test.ts`,
-  `app/src/views/__tests__/acceptance.test.tsx`, and `architecture.md` —
-  the Decision Models Details summary's version selector then offers both
-  versions (precedent: the 2026-11-18 v1.0 → v2.1 refresh).
-- Superseded model versions persist in the payload unselected (observed:
-  Jev 1.13 stayed at 57.50 when Jev 1.14 shipped at 57.07). Mirror AA's
-  default legend: when AA unselects the predecessor, drop it from the file
-  and record the swap in the file's `note` field and the PR body.
-- AA publishes cost per 1M decision tasks and median time per task. These
-  are not total Intelligence Index evaluation costs. Our Decision chart
-  remains score-only, with `italicsForMissingCost={false}`; never copy
-  those task prices into `cost_usd` or invent total costs.
-- File metadata (`source`, `methodology`, `aa_version`, `captured`, `note`)
-  rides at the top of the JSON; bump `captured` on every refresh. Rows are
-  validated and sorted score-descending by `parseDecisionEntries`; the
-  acceptance suite renders the file and expects one labeled bar per row.
+Moved to the dedicated `research-decision-index` skill: Decision Index
+default-selection membership, rounded scores, provider colors, index
+versions, snapshots, and the refresh workflow all live there. This skill
+covers only the Intelligence Index (`ai.json`).
 
 ## Historical baselines after an Intelligence Index revision
 
