@@ -71,6 +71,13 @@ Two learnings from the GPT-6.2 Astra/Sol backlash coverage (2026-11):
   the story changes — but permanent vetoes (CodeRabbit's AI-slop review,
   content farms/aggregators like gptunnel or mean.ceo, vendor marketing,
   anthropic.com/openai.com) still stand.
+- **Speed + consumer-hardware fit alone is not news.** The AA Inkling 2
+  Mini launch analysis was added 2026-12-12 and removed on review the same
+  day: "not really news that they created a very fast dumb model" — a low
+  score limits it to trivial work, and running on more consumer hardware
+  does not change that. Speed/size stories need a capability story too.
+  The model's data rows (ledger + hardware) are unaffected; this is a
+  feed-curation rule, not a model veto.
 - **A model veto at review also vetoes its launch-analysis entry.**
   The AA Muse Ember 1.1 analysis (2026-12-08) was added then removed the
   same day when the maintainer vetoed the model ("Meta's fake mid model"):
