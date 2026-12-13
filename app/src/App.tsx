@@ -194,13 +194,13 @@ function DashboardPage() {
     table.replaceSelection(new Set(filterByAAVersion(allIntelligence, version).map((entry) => entry.id)))
   }
 
-  // The Pareto Frontier follows the selected version: its published snapshot
-  // derives from that version's costed rows, dated by the version's chart
-  // capture (the current ledger uses the date its model pages were last read).
+  // The Pareto Frontier uses the same selected models as the Intelligence
+  // chart, keeping only costed rows. Its snapshot stays dated by the selected
+  // version's chart capture (the current ledger uses its model-page read date).
   const paretoDataset = useMemo(() => {
     const captured = HISTORICAL_SNAPSHOTS.find((snapshot) => snapshot.version === aaVersion)?.captured
-    return paretoSnapshotFromModels(allIntelligence, aaVersion, captured ?? PARETO_SNAPSHOT_DATE)
-  }, [allIntelligence, aaVersion])
+    return paretoSnapshotFromModels(table.chartEntries, aaVersion, captured ?? PARETO_SNAPSHOT_DATE)
+  }, [table.chartEntries, aaVersion])
 
   const sources: DataSourceCredit[] = [
     { label: 'Artificial Analysis Intelligence Index v5.0.2', href: 'https://artificialanalysis.ai/methodology/intelligence-benchmarking' },

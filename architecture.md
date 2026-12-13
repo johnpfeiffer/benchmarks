@@ -57,8 +57,8 @@ flowchart TD
     Dashboard --> Pareto["ParetoFrontierSection<br/>(collapsed by default)"]
     AA["Artificial Analysis<br/>/models page"] -->|"one model per request"| Benchtool["benchtool aa-model<br/>text or JSON"]
     Benchtool -->|"score + precise total cost, same index version"| AIJSON
-    App -->|"selected version + all rows"| ParetoMath["models/pareto<br/>(paretoSnapshotFromModels,<br/>frontier and target predicates)"]
-    ParetoMath -->|"published snapshot for the selected version (sample:false)"| Dashboard
+    App -->|"selected version + selected Intelligence rows"| ParetoMath["models/pareto<br/>(paretoSnapshotFromModels,<br/>frontier and target predicates)"]
+    ParetoMath -->|"published snapshot for the selected version + models (sample:false)"| Dashboard
     Pareto --> ParetoController["controllers/useParetoDataset<br/>(pasted preview overrides published until reload)"]
     ParetoController -->|"parseParetoDataset; INV-001"| ParetoData["Validated pasted snapshot"]
     ParetoData --> Pareto
@@ -275,19 +275,20 @@ All views are pure (props in, callbacks out, no business logic):
   state.
 - `ParetoFrontierSection` - outlined accordion between the news and the model
   details table, collapsed by default and user-expandable, titled "Pareto
-  Frontier". The chart follows the Model Details version selector: the
-  controller derives the published snapshot from the selected version's rows
-  carrying `cost_usd` (`paretoSnapshotFromModels(entries, version, date)` in
-  `models/pareto.ts`), dated by the version's chart capture
+  Frontier". The chart follows the Model Details version and model selections:
+  the controller derives the published snapshot from the Intelligence chart's
+  selected rows carrying `cost_usd` (`paretoSnapshotFromModels(chartEntries,
+  version, date)` in `models/pareto.ts`), dated by the version's chart capture
   (`HISTORICAL_SNAPSHOTS`; the current ledger uses `PARETO_SNAPSHOT_DATE`,
   the date its model pages were last read), so the chart is real measured
   data (`sample: false`) and stays single-version: each point pairs the score
   and cost read from the same AA model page under that index version. A
-  version with no costed rows shows a notice instead of a chart (the real
+  selection with no costed rows shows a notice instead of a chart (the real
   data's per-version cost coverage is pinned in `data.test.ts`). Pasted data
   overrides the published snapshot for the browser session, including across
-  version switches, until "Reload published data" restores the selected
-  version's snapshot. `models/pareto.ts` validates pasted imports (provider
+  version and selection changes, until "Reload published data" restores the
+  current version and models' snapshot. `models/pareto.ts` validates pasted
+  imports (provider
   INV-001, unique model variants, positive finite cost, intelligence 0–100,
   snapshot date, benchmark version, explicit sample status) via
   `controllers/useParetoDataset`. The constants `PARETO_SNAPSHOT_AA_VERSION`,
@@ -297,8 +298,8 @@ All views are pure (props in, callbacks out, no business logic):
   intelligence, provider colors, optional labels, and hover/focus/tap details.
   The target inputs start at a $1,000 cost ceiling and an intelligence floor
   of 42. The green area uses strict `cost < X && intelligence > Y` thresholds. The
-  dotted frontier trail is computed from all points, independent of
-  thresholds: another point
+  dotted frontier trail is recomputed from the currently displayed points on
+  every selection change, independently of thresholds: another point
   must have no higher cost and no lower intelligence, with at least one strict
   improvement, to dominate a point. Identical tradeoffs remain on the frontier.
   The trail skips the cheapest frontier point
@@ -308,7 +309,8 @@ All views are pure (props in, callbacks out, no business logic):
   status in point labels and details.
   Pasted JSON is validated before replacing the current preview; invalid data
   leaves the previous chart intact. Imports last until refresh. Reload restores
-  the ai.json-derived published snapshot. The bundled `data/pareto.json` keeps
+  the currently selected ai.json-derived published snapshot. The bundled
+  `data/pareto.json` keeps
   its fictional sample rows purely as the paste-format example behind the
   download link. See [data format](docs/pareto-data.md).
   A collapsed reference panel retains the static captured snapshot of Artificial Analysis'
@@ -436,10 +438,11 @@ the chosen snapshot with no leftover state from another version. The presets
 are one composed selection —
 `replaceSelection(presetSelectionIds(entries, providerFilters, openWeightsOnly))` — so the
 table graying/fading and the chart follow the selection. The Pareto
-Frontier's published snapshot is derived per selected version
-(`paretoSnapshotFromModels(allIntelligence, aaVersion, capture date)`), so it
-tracks the same toggle as the chart and table. Mounted at the router
-index route (react-router retained).
+Frontier's published snapshot is derived from those same selected chart rows
+(`paretoSnapshotFromModels(table.chartEntries, aaVersion, capture date)`), so
+both charts and the recalculated frontier track version changes, manual model
+toggles, and composed presets. Mounted at the router index route
+(react-router retained).
 
 ## Invariants
 
@@ -463,7 +466,7 @@ journey
     See the top 3 Hand Picked News links: 4: User
     Expand Hand Picked News for the full dated list: 4: User
     Toggle news date sort asc/desc: 3: User
-    Derive validated Pareto snapshot from ai.json costs: 4: System
+    Derive Pareto snapshot from selected models' ai.json costs: 4: System
     Adjust cost and intelligence targets: 5: User
     Inspect model points and the calculated frontier: 5: User
     Paste a new snapshot or expand the historical image: 4: User
@@ -471,8 +474,8 @@ journey
     See release dates beside model names: 4: User
     Click a header to sort: 5: User
     Toggle asc/desc: 5: User
-    Click model button to remove from the chart: 5: User
-    Toggle "Open Weights" to restrict selection to open models: 5: User
+    Click model button to remove from both charts: 5: User
+    Toggle "Open Weights" to restrict both charts to open models: 5: User
   section Maintain Pareto snapshot
     Extract each model's score, precise total cost, and index version: 5: Maintainer
     Review cost provenance and precision: 5: Maintainer

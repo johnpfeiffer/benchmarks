@@ -10,15 +10,15 @@ import { ParetoChart } from './ParetoChart'
 const paretoFrontierUrl = 'images/artificial-analysis-pareto-frontier.png'
 
 interface ParetoFrontierSectionProps {
-  /** Published snapshot for the currently selected index version. */
+  /** Published snapshot for the selected version and Intelligence models. */
   publishedDataset: ParetoDataset
 }
 
 /**
  * Interactive comparison with an optional historical reference image. The
- * chart follows the Model Details version selector via the published
- * snapshot prop; pasted data overrides it until Reload. Data loading and
- * validation are handled by the controller/domain layers.
+ * chart follows the Model Details version and model selections via the
+ * published snapshot prop; pasted data overrides it until Reload. Data
+ * loading and validation are handled by the controller/domain layers.
  */
 export function ParetoFrontierSection({ publishedDataset }: ParetoFrontierSectionProps) {
   const { dataset, error, importJson, reload } = useParetoDataset(publishedDataset)
@@ -38,7 +38,7 @@ export function ParetoFrontierSection({ publishedDataset }: ParetoFrontierSectio
           {error && <Alert severity="error" sx={{ my: 2 }}>{error}</Alert>}
           {dataset.models.length === 0 ? (
             <Typography variant="body2" color="text.secondary" sx={{ my: 2 }}>
-              No total eval costs are published for {dataset.benchmark_version} models yet, so there is nothing to plot.
+              No total eval costs are published for the selected {dataset.benchmark_version} models, so there is nothing to plot.
             </Typography>
           ) : <>
             {dataset.sample && <Alert severity="info" role="status" sx={{ mt: 2 }}>Sample data — fictional models and values for demonstrating the chart. These are not Artificial Analysis results.</Alert>}
@@ -57,7 +57,7 @@ export function ParetoFrontierSection({ publishedDataset }: ParetoFrontierSectio
               <Button variant="outlined" disabled={!json.trim()} onClick={() => importJson(json)}>Apply JSON</Button>
               <Button onClick={reload}>Reload published data</Button>
             </Box>
-            <Typography variant="caption" component="p" sx={{ mt: 1 }}>Pasted data is a temporary preview, cleared on page refresh. Reload published data to restore the selected version's snapshot.</Typography>
+            <Typography variant="caption" component="p" sx={{ mt: 1 }}>Pasted data is a temporary preview, cleared on page refresh. Reload published data to restore the selected version and models' snapshot.</Typography>
           </Box>
           <Box component="details" sx={{ mt: 2 }}>
           <Box component="summary" sx={{ cursor: 'pointer', mb: 1 }}>Historical reference image</Box>

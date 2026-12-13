@@ -74,17 +74,21 @@ https://web.archive.org/web/20251230102900/https://artificialanalysis.ai/evaluat
 
 # Pareto chart data
 
-The chart's default snapshot is derived at load time from the
-`app/src/data/ai.json` rows carrying a `cost_usd` field, so it always shows
-real measured data from a single Artificial Analysis Intelligence Index
-version (currently v5.0.2). `app/src/data/pareto.json` keeps a fictional,
-clearly labeled sample purely as the paste-format example behind the
-section's download link. The full format and the refresh procedure are
-documented in [docs/pareto-data.md](docs/pareto-data.md).
+The published chart is derived from the selected Intelligence models in the
+active version, keeping only rows carrying a `cost_usd` field. It therefore
+shows real measured data from a single Artificial Analysis Intelligence Index
+version (currently v5.0.2). Manual model toggles, **Open Weights**, and provider
+filters update both charts and recalculate the Pareto frontier within the
+selection. `app/src/data/pareto.json` keeps a fictional, clearly labeled sample
+purely as the paste-format example behind the section's download link. The full
+format and the refresh procedure are documented in
+[docs/pareto-data.md](docs/pareto-data.md).
 
 - For a temporary preview, expand **Load chart data**, paste the snapshot JSON,
   and click **Apply JSON**. Data stays in page memory and is cleared on refresh.
-  **Reload published data** restores the ai.json-derived snapshot.
+  **Reload published data** restores the snapshot for the current version and
+  Intelligence selection. Until then, the pasted preview overrides selection
+  changes.
 - For a persistent update, refresh the `cost_usd` values in `ai.json`
   (`benchtool aa-model <slug> --json` extracts them) and deploy normally.
 
@@ -95,8 +99,8 @@ Points exactly on a threshold do not count toward the target. The frontier is
 computed independently: a point is excluded if another costs no more and scores
 no lower, with at least one strict improvement. Equal tradeoffs remain eligible.
 The dotted connecting line is a visual guide, not an interpolation of available
-models or a prediction. The frontier covers this snapshot's models only and
-does not follow the main dashboard's model selection.
+models or a prediction. The frontier covers the current dataset's points only;
+for published data, it follows the main dashboard's model selection.
 
 The historical PNG remains available in the reference panel. Its date and
 scores can differ from the interactive snapshot.
