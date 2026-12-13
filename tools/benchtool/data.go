@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"math"
@@ -126,6 +127,106 @@ type aiRow struct {
 	// Released is the model's release date (YYYY-MM-DD); nil renders null
 	// for models whose date is unknown or unverified.
 	Released *string `json:"released"`
+
+	// raw is the original object read from disk. Keeping it separate from the
+	// typed fields lets rewrites preserve formatting and fields introduced by
+	// newer schema revisions.
+	raw json.RawMessage
+}
+
+func (r *aiRow) UnmarshalJSON(data []byte) error {
+	type plainAIRow aiRow
+	var decoded plainAIRow
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		return err
+	}
+	*r = aiRow(decoded)
+	r.raw = append(json.RawMessage(nil), data...)
+	return nil
+}
+
+// setReleased changes only the released value in the original JSON object.
+// Every other key and value stays byte-identical, including unknown fields.
+func (r *aiRow) setReleased(released *string) error {
+	r.Released = released
+	if len(r.raw) == 0 {
+		return nil
+	}
+	value := json.RawMessage("null")
+	if released != nil {
+		value = json.RawMessage(jsonString(*released))
+	}
+	raw, err := replaceJSONField(r.raw, "released", value)
+	if err != nil {
+		return err
+	}
+	r.raw = raw
+	return nil
+}
+
+// replaceJSONField replaces the last occurrence of a top-level field without
+// re-marshalling the object. If the field is absent, it is appended before the
+// closing brace. Decoder offsets delimit the value while RawMessage retains
+// its exact bytes, including whitespace inside nested objects and arrays.
+func replaceJSONField(raw json.RawMessage, name string, value json.RawMessage) (json.RawMessage, error) {
+	decoder := json.NewDecoder(bytes.NewReader(raw))
+	opening, err := decoder.Token()
+	if err != nil {
+		return nil, err
+	}
+	if delim, ok := opening.(json.Delim); !ok || delim != '{' {
+		return nil, fmt.Errorf("expected JSON object")
+	}
+
+	fields := 0
+	start, end := int64(-1), int64(-1)
+	for decoder.More() {
+		token, err := decoder.Token()
+		if err != nil {
+			return nil, err
+		}
+		key, ok := token.(string)
+		if !ok {
+			return nil, fmt.Errorf("expected JSON object key")
+		}
+		var field json.RawMessage
+		if err := decoder.Decode(&field); err != nil {
+			return nil, err
+		}
+		fields++
+		if key == name {
+			end = decoder.InputOffset()
+			start = end - int64(len(field))
+		}
+	}
+	closing, err := decoder.Token()
+	if err != nil {
+		return nil, err
+	}
+	if delim, ok := closing.(json.Delim); !ok || delim != '}' {
+		return nil, fmt.Errorf("expected end of JSON object")
+	}
+
+	if start >= 0 {
+		updated := make([]byte, 0, len(raw)-int(end-start)+len(value))
+		updated = append(updated, raw[:start]...)
+		updated = append(updated, value...)
+		updated = append(updated, raw[end:]...)
+		return updated, nil
+	}
+
+	closeAt := int(decoder.InputOffset() - 1)
+	insertAt := len(bytes.TrimRight(raw[:closeAt], " \t\r\n"))
+	updated := make([]byte, 0, len(raw)+len(name)+len(value)+5)
+	updated = append(updated, raw[:insertAt]...)
+	if fields > 0 {
+		updated = append(updated, ", "...)
+	}
+	updated = append(updated, jsonString(name)...)
+	updated = append(updated, ": "...)
+	updated = append(updated, value...)
+	updated = append(updated, raw[insertAt:]...)
+	return updated, nil
 }
 
 // providerColors mirrors the palette in the research-ai-models skill and
@@ -144,6 +245,9 @@ var providerColors = map[string]string{
 }
 
 func renderAIRow(r aiRow) string {
+	if len(r.raw) > 0 {
+		return string(r.raw)
+	}
 	cost := ""
 	if r.CostUSD != nil {
 		cost = fmt.Sprintf(`, "cost_usd": %s`, strconv.FormatFloat(*r.CostUSD, 'f', -1, 64))
@@ -349,7 +453,9 @@ func cmdAISetReleased(model, date string) error {
 	updated := 0
 	for i := range rows {
 		if rows[i].Model == model {
-			rows[i].Released = released
+			if err := rows[i].setReleased(released); err != nil {
+				return fmt.Errorf("update %q row %d: %w", model, i+1, err)
+			}
 			updated++
 		}
 	}

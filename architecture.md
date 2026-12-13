@@ -97,8 +97,12 @@ row per model **per index version**: every row carries `aa_version` (e.g.
 the re-measured rows are inserted as a new block and the previous block is
 kept — so older snapshots survive and score variance stays visible in the
 data itself. Rows are grouped newest version block first, score descending
-within a block (ties keep file order; `benchtool ai-add` maintains both). A
-model never re-measured under a version simply has no row in that block. The
+within a block (ties keep file order; `benchtool ai-add` maintains both).
+Benchtool retains each existing row's raw JSON: `ai-add` leaves it
+byte-identical, and `ai-set-released` patches only the `released` value.
+Maintainer fields such as `unusable` and `unusable_reason`, plus fields from
+future schema revisions, therefore survive CLI rewrites. A model never
+re-measured under a version simply has no row in that block. The
 chart and Model Details table show one version at a time, switched by the
 toggle in the Model Details summary (the details section sits directly below
 the chart, so its summary is the version control center); hardware rows
@@ -114,10 +118,10 @@ snapshot is a 2026-08-11 backfill kept in `data/ai-2026-08-11.json`, the
 v4.0.2 snapshot a 2026-02-19 backfill kept in `data/ai-2026-02-19.json`, and
 the v3.0 snapshot a 2025-12-30 backfill kept in `data/ai-2025-12-30.json`,
 all concatenated with `ai.json` at parse time. `ai.json` itself holds only
-the current ledger (the newest index version, today v5.0.1); snapshot files
-are never merged into it, so the toggle lists v5.0.1, v4.3.2, v4.2, v4.1.1, v4.0.2, and v3.0.
+the current ledger (the newest index version, today v5.0.2); snapshot files
+are never merged into it, so the toggle lists v5.0.2, v4.3.2, v4.2, v4.1.1, v4.0.2, and v3.0.
 A minor regrade that keeps the same evaluation suite (v5.0 → v5.0.1, CritPt
-v2 robustness fixes, 2026-11-04) is applied as an in-place retag of the whole
+v2 robustness fixes, 2026-11-04; v5.0.1 → v5.0.2, 2026-11-27) is applied as an in-place retag of the whole
 ledger — AA regrades every measured model, so every row takes the new tag and
 no archive file is created. Rows whose rounded score did not move keep their
 values, but scores and costs are still re-verified per model page: a regrade
@@ -247,7 +251,7 @@ All views are pure (props in, callbacks out, no business logic):
   outline is an inline style so MUI's selected/hover styles never override
   it.
 - `Footer` - composes the shared `SiteFooter` (`johnutilsjs/ui`, `repo="benchmarks"`, centered built-by line + source links) with the credits for the non-GPU data sources,
-  [Artificial Analysis Intelligence Index v5.0.1](https://artificialanalysis.ai/methodology/intelligence-benchmarking)
+  [Artificial Analysis Intelligence Index v5.0.2](https://artificialanalysis.ai/methodology/intelligence-benchmarking)
   (the label names the newest index version present in `ai.json`; bump both
   the label and the URL when a new version block lands — link the
   announcement article when one exists, otherwise the methodology page whose
@@ -529,7 +533,8 @@ journey
   `models/__tests__/data.test.ts`), temporary JSON imports, and the
   historical-image fallback on load failure.
 - `go test ./tools/...` - benchtool extraction/insertion unit tests (fixture
-  HTML, temp-repo data writes; no network).
+  HTML, real-dataset and future-schema lossless round trips, temp-repo data
+  writes; no network).
 
 Tests follow Red/Green TDD with concise table-driven cases for the domain
 (parse/INV-001, sorting, hardware score merge) and high-value dashboard paths
