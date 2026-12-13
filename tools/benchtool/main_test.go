@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -227,6 +228,46 @@ func TestAIRowRoundTrip(t *testing.T) {
 	}
 }
 
+func actualAIJSON(t *testing.T) []byte {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join("..", "..", "app", "src", "data", "ai.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return data
+}
+
+func TestAIJSONLosslessRoundTrip(t *testing.T) {
+	tests := []struct {
+		name   string
+		source []byte
+	}{
+		{"actual dataset", actualAIJSON(t)},
+		{"future schema fields", []byte("[\n" +
+			`  {"model":"Future Model","future_schema":{"nested":[1,true,null]},"intelligence_score":42,"aa_version":"v9.8","provider":"Future Lab","open_weight":false,"unusable":true,"unusable_reason":"preserve this","color":"#123456","released":"2027-01-02","future_decimal":1.2300}` + "\n" +
+			"]\n")},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var rows []aiRow
+			if err := json.Unmarshal(tt.source, &rows); err != nil {
+				t.Fatal(err)
+			}
+			output := filepath.Join(t.TempDir(), "ai.json")
+			if err := writeSingleLineJSON(output, renderAIRow, rows); err != nil {
+				t.Fatal(err)
+			}
+			got, err := os.ReadFile(output)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !bytes.Equal(got, tt.source) {
+				t.Errorf("round trip changed %s (%d bytes before, %d after)", tt.name, len(tt.source), len(got))
+			}
+		})
+	}
+}
+
 func TestValidateAAVersion(t *testing.T) {
 	for _, ok := range []string{"v4.3", "v4.10", "v3", "v4.1.1"} {
 		if err := validateAAVersion(ok); err != nil {
@@ -377,6 +418,51 @@ func TestCmdAIAdd(t *testing.T) {
 	}
 }
 
+func TestCmdAIAddPreservesActualDataset(t *testing.T) {
+	source := actualAIJSON(t)
+	var original []aiRow
+	if err := json.Unmarshal(source, &original); err != nil {
+		t.Fatal(err)
+	}
+	if len(original) == 0 {
+		t.Fatal("actual dataset is empty")
+	}
+	minScore := original[0].Score
+	for _, row := range original[1:] {
+		if row.Score < minScore {
+			minScore = row.Score
+		}
+	}
+
+	data := chdirToTempRepo(t)
+	path := filepath.Join(data, "ai.json")
+	if err := os.WriteFile(path, source, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	const probe = "Unrelated Round Trip Probe"
+	if err := cmdAIAdd([]string{probe, strconv.Itoa(minScore - 1), "Anthropic", "--aa-version=" + original[0].AAVersion, "--released=2026-12-13"}); err != nil {
+		t.Fatal(err)
+	}
+	got, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// The probe sorts last. Removing its line and its predecessor's new comma
+	// must restore every original byte, including all three unusable flags and
+	// reasons plus any fields benchtool does not know about.
+	lines := strings.Split(string(got), "\n")
+	inserted := len(lines) - 3
+	if inserted < 2 || !strings.Contains(lines[inserted], probe) {
+		t.Fatalf("inserted probe is not the final row:\n%s", got)
+	}
+	lines[inserted-1] = strings.TrimSuffix(lines[inserted-1], ",")
+	lines = append(lines[:inserted], lines[inserted+1:]...)
+	if restored := strings.Join(lines, "\n"); restored != string(source) {
+		t.Errorf("ai-add changed existing dataset rows (%d bytes before, %d after removing probe)", len(source), len(restored))
+	}
+}
+
 func TestCmdAIAddVersionBlocks(t *testing.T) {
 	data := chdirToTempRepo(t)
 	seed := []byte("[\n" +
@@ -450,7 +536,7 @@ func TestCmdAISetReleased(t *testing.T) {
 	// One model with a row in each of two version blocks: the release date is
 	// a model fact, so both rows update together.
 	seed := []byte("[\n" +
-		"  {\"model\": \"Claude Opus 5 (max)\", \"intelligence_score\": 60, \"aa_version\": \"v4.3\", \"provider\": \"Anthropic\", \"open_weight\": false, \"color\": \"#cc785c\", \"released\": null},\n" +
+		"  {\"model\": \"Claude Opus 5 (max)\", \"unusable\": true, \"unusable_reason\": \"keep this\", \"future_schema\": {\"nested\": [1, true]}, \"intelligence_score\": 60, \"aa_version\": \"v4.3\", \"provider\": \"Anthropic\", \"open_weight\": false, \"color\": \"#cc785c\", \"released\": null},\n" +
 		"  {\"model\": \"GPT-5.6 Sol (max)\", \"intelligence_score\": 58, \"aa_version\": \"v4.3\", \"provider\": \"OpenAI\", \"open_weight\": false, \"color\": \"#1f1f1f\", \"released\": null},\n" +
 		"  {\"model\": \"Claude Opus 5 (max)\", \"intelligence_score\": 63, \"aa_version\": \"v4.2\", \"provider\": \"Anthropic\", \"open_weight\": false, \"color\": \"#cc785c\", \"released\": null}\n" +
 		"]\n")
@@ -464,6 +550,9 @@ func TestCmdAISetReleased(t *testing.T) {
 	text := string(out)
 	if strings.Count(text, `"Claude Opus 5 (max)"`) != 2 || strings.Count(text, `"released": "2026-07-24"`) != 2 {
 		t.Errorf("expected both version rows updated:\n%s", text)
+	}
+	if !strings.Contains(text, `"unusable_reason": "keep this"`) || !strings.Contains(text, `"future_schema": {"nested": [1, true]}`) {
+		t.Errorf("release update stripped existing or future fields:\n%s", text)
 	}
 	// Other rows untouched, order preserved.
 	lines := strings.Split(text, "\n")
