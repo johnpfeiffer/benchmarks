@@ -284,7 +284,11 @@ describe('acceptance: every JSON row appears in the UI', { timeout: 20000 }, () 
     fireEvent.click(within(intelligenceSection).getByRole('button', { name: 'Open Weights' }))
 
     expect(point('Kimi K3.1 Pro')?.getAttribute('aria-label')).toContain('Pareto frontier')
-    expect(point('Amazon Ergo')?.getAttribute('aria-label')).toContain('Pareto frontier')
+    // DeepSeek V4.1 Flash 1214 (41, $623) joins the open-weight frontier;
+    // Amazon Ergo (38, $1,417) is dominated by it (lower score, higher
+    // cost) and drops off.
+    expect(point('DeepSeek V4.1 Flash 1214 (max)')?.getAttribute('aria-label')).toContain('Pareto frontier')
+    expect(point('Amazon Ergo')?.getAttribute('aria-label')).not.toContain('Pareto frontier')
     for (const entry of latestIntelligence.filter((entry) => entry.cost_usd !== undefined)) {
       if (entry.open_weight) {
         expect(point(entry.model), entry.model).toBeInTheDocument()
