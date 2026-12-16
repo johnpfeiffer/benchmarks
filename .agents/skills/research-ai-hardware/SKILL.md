@@ -1,6 +1,6 @@
 ---
 name: research-ai-hardware
-description: Research and update AI hardware data on the dashboard (app/src/data/hardware.json open-weight model quant sizes, app/src/data/gpu.json GPU specs). Use when asked to add or refresh a model's Unsloth GGUF dynamic quant sizes (UD-IQ1_M, UD-Q2_K_XL, UD-Q4_K_XL), add a GPU, fix GPU specs such as memory, bandwidth, or dense FP16 TFLOPS, or vet and dedupe hardware data sources.
+description: Research and update AI hardware data on the dashboard (app/src/data/hardware.json open-weight model quant sizes, app/src/data/gpu.json GPU specs, app/src/data/machines.json local machine vendors and price points). Use when asked to add or refresh a model's Unsloth GGUF dynamic quant sizes (UD-IQ1_M, UD-Q2_K_XL, UD-Q4_K_XL), add a GPU or fix GPU specs (variants, memory, bandwidth, dense FP16 TFLOPS), add a local AI machine or fix its VRAM/bandwidth/vendor price, or vet and dedupe hardware data sources.
 ---
 
 # Research AI Hardware
@@ -143,6 +143,32 @@ Row shape: `{ "model", "date", "memory", "memory_type",
   there and dedupe (a past PR existed just to dedupe these); the page
   footer intentionally keeps only the non-GPU sources (Artificial
   Analysis, HuggingFace).
+
+## machines.json — Local AI Machines (vendors and price points)
+
+Row shape: `{ "machine", "chip", "vram_gb", "memory_bandwidth_gbs",
+"price_usd", "url" }`, ordered by `vram_gb` descending, one row per
+machine (`data.test.ts` enforces both).
+
+- `machine` is the exact marketed configuration including chip and year
+  (`Mac Studio (M5 Ultra, 2026)`); configurations are separate rows when
+  VRAM, bandwidth, or price differ (M5 Ultra 256 GB vs M5 Max 128 GB).
+- `vram_gb` is the memory usable for inference (Apple unified memory
+  counts); `memory_bandwidth_gbs` is the vendor's own figure,
+  cross-checked against a second source.
+- `price_usd` is the vendor list price of THAT configuration, not the
+  product line's entry price — the table answers "what does a box that
+  runs these GGUF sizes cost". Record which configuration was priced in
+  the PR body.
+- `url` is required and must substantiate the configuration and price
+  (precedent: Daring Fireball's Mac configurations-and-pricing post,
+  2026-08). Vendor spec pages (Apple, NVIDIA) are primary for specs;
+  independent pricing journalism is preferred for price context. Every
+  source also goes into `machineSources` in `App.tsx`, rendered under
+  the Local Hardware table.
+- Keep the table short and useful: machines someone would actually buy
+  to run the hardware.json GGUF sizes (Mac Studio tiers, DGX Spark).
+  Skip datacenter-only rigs.
 
 ## Validation and PR workflow
 

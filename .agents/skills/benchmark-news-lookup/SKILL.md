@@ -6,7 +6,10 @@ description: Find, vet, and add credible benchmark news articles to the Hand Pic
 # Benchmark News Lookup
 
 The Hand Picked News feed curates benchmark- and fact-focused coverage of AI
-models. Vendor announcements are marketing-adjacent, so prefer independent
+models. Data maintenance is separate: Intelligence rows belong to
+`research-ai-models`, Decision Index rows to `research-decision-index`,
+and a launch-analysis inclusion here never implies a data-row inclusion
+(or vice versa). Vendor announcements are marketing-adjacent, so prefer independent
 evaluators and technical breakdowns. Skip political angles and baseless AGI or
 cyber speculation.
 
