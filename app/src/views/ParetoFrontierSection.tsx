@@ -1,6 +1,6 @@
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import { useState } from 'react'
-import { Accordion, AccordionDetails, AccordionSummary, Alert, Box, Button, Link, TextField, Typography } from '@mui/material'
+import { Accordion, AccordionDetails, AccordionSummary, Alert, Box, Button, FormControlLabel, Link, Switch, TextField, Typography } from '@mui/material'
 import { useParetoDataset } from '../controllers/useParetoDataset'
 import type { ParetoDataset } from '../models/pareto'
 import paretoDatasetUrl from '../data/pareto.json?url'
@@ -12,6 +12,8 @@ const paretoFrontierUrl = 'images/artificial-analysis-pareto-frontier.png'
 interface ParetoFrontierSectionProps {
   /** Published snapshot for the selected version and Intelligence models. */
   publishedDataset: ParetoDataset
+  showAllEffortLevels?: boolean
+  onShowAllEffortLevelsChange?: (show: boolean) => void
 }
 
 /**
@@ -20,7 +22,11 @@ interface ParetoFrontierSectionProps {
  * published snapshot prop; pasted data overrides it until Reload. Data
  * loading and validation are handled by the controller/domain layers.
  */
-export function ParetoFrontierSection({ publishedDataset }: ParetoFrontierSectionProps) {
+export function ParetoFrontierSection({
+  publishedDataset,
+  showAllEffortLevels = false,
+  onShowAllEffortLevelsChange,
+}: ParetoFrontierSectionProps) {
   const { dataset, error, importJson, reload } = useParetoDataset(publishedDataset)
   const [json, setJson] = useState('')
   return (
@@ -34,6 +40,19 @@ export function ParetoFrontierSection({ publishedDataset }: ParetoFrontierSectio
         <AccordionDetails sx={{ pt: 0 }}>
           <Typography variant="body2" color="text.secondary">
             Compare intelligence with total benchmark cost. Set your targets to highlight high-intelligence, low-cost models.
+          </Typography>
+          <FormControlLabel
+            sx={{ mt: 1 }}
+            control={(
+              <Switch
+                checked={showAllEffortLevels}
+                onChange={(_, checked) => onShowAllEffortLevelsChange?.(checked)}
+              />
+            )}
+            label="Show all effort levels"
+          />
+          <Typography variant="caption" component="p" color="text.secondary">
+            Include every effort variant of the selected models. Each variant uses its own intelligence score and total benchmark cost; variants without a published cost are not plotted.
           </Typography>
           {error && <Alert severity="error" sx={{ my: 2 }}>{error}</Alert>}
           {dataset.models.length === 0 ? (

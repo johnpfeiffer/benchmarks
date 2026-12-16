@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { paretoFrontier, paretoFrontierTrail, parseParetoDataset, meetsParetoTarget, paretoSnapshotFromModels, PARETO_SNAPSHOT_AA_VERSION, PARETO_SNAPSHOT_DATE, PARETO_SNAPSHOT_VERSION } from '../pareto'
+import { expandSelectedEffortVariants, paretoFrontier, paretoFrontierTrail, parseParetoDataset, meetsParetoTarget, paretoSnapshotFromModels, PARETO_SNAPSHOT_AA_VERSION, PARETO_SNAPSHOT_DATE, PARETO_SNAPSHOT_VERSION } from '../pareto'
 import type { ModelEntry } from '../types'
 
 const rows = [
@@ -46,6 +46,28 @@ describe('Pareto comparison', () => {
     for (const change of [{ benchmark_version: '' }, { date: '2026-02-30' }, { sample: undefined }, { models: [] }, { models: [rows[0], rows[0]] }]) {
       expect(() => parseParetoDataset({ ...dataset, ...change })).toThrow()
     }
+  })
+})
+
+describe('expandSelectedEffortVariants', () => {
+  const entry = (id: string, model: string, aa_version = 'v4.2', provider = 'A'): ModelEntry => ({
+    id, model, aa_version, provider, score: 50, open_weight: false, released: null, cost_usd: 100,
+  })
+
+  it('adds every sibling effort only for selected families in the same version and provider', () => {
+    const selected = [entry('a:max', 'Alpha (max)')]
+    const all = [
+      ...selected,
+      entry('a:xhigh', 'Alpha (xhigh)'),
+      entry('a:high', 'Alpha (high)'),
+      entry('a:other', 'Other (max)'),
+      entry('b:xhigh', 'Alpha (xhigh)', 'v4.2', 'B'),
+      entry('a:old', 'Alpha (high)', 'v4.1'),
+    ]
+
+    expect(expandSelectedEffortVariants(selected, all).map((row) => row.id)).toEqual([
+      'a:max', 'a:xhigh', 'a:high',
+    ])
   })
 })
 

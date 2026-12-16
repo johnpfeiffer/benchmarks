@@ -298,6 +298,87 @@ describe('acceptance: every JSON row appears in the UI', { timeout: 20000 }, () 
     }
   })
 
+  it('preserves manual include and exclude overrides through major filters in both charts', () => {
+    render(<App />)
+    expandSection(/Model Details/)
+    expandSection(/Pareto Frontier/)
+    const table = screen.getByRole('table', { name: 'Model Details' })
+    const intelligenceSection = table.closest('section') as HTMLElement
+    const paretoSection = screen.getByRole('heading', { name: 'Pareto Frontier' }).closest('section') as HTMLElement
+    const closed = 'Gemini 4 Carbon (high)'
+    const open = 'Kimi K3.1 Pro'
+    const rowButton = (model: string) => within(table).getByRole('button', { name: model })
+    const point = (model: string) => within(paretoSection).queryByRole('button', {
+      name: (accessibleName) => accessibleName.startsWith(`${model},`),
+    })
+
+    fireEvent.click(within(intelligenceSection).getByRole('button', { name: 'Open Weights' }))
+    expect(rowButton(closed)).toHaveAttribute('aria-pressed', 'false')
+    expect(rowButton(open)).toHaveAttribute('aria-pressed', 'true')
+
+    // Include a closed-weight exception and exclude an open-weight one.
+    fireEvent.click(rowButton(closed))
+    fireEvent.click(rowButton(open))
+    expect(rowButton(closed)).toHaveAttribute('aria-pressed', 'true')
+    expect(rowButton(open)).toHaveAttribute('aria-pressed', 'false')
+
+    // A later major filter must not erase those manual decisions.
+    fireEvent.click(within(intelligenceSection).getByRole('button', { name: 'Google' }))
+    expect(rowButton(closed)).toHaveAttribute('aria-pressed', 'true')
+    expect(rowButton(open)).toHaveAttribute('aria-pressed', 'false')
+    const overrides = within(intelligenceSection).getByRole('group', { name: 'Manual chart selection overrides' })
+    expect(within(overrides).getByText(`+ ${closed}`)).toBeInTheDocument()
+    expect(within(overrides).getByText(`− ${open}`)).toBeInTheDocument()
+    expect(within(rowButton(closed)).getByTestId('VisibilityIcon')).toBeInTheDocument()
+    expect(within(rowButton(open)).getByTestId('VisibilityOffIcon')).toBeInTheDocument()
+    expect(point(closed)).toBeInTheDocument()
+    expect(point(open)).not.toBeInTheDocument()
+
+    // The same row control deselects and re-enables after the filters.
+    fireEvent.click(rowButton(closed))
+    expect(rowButton(closed)).toHaveAttribute('aria-pressed', 'false')
+    expect(point(closed)).not.toBeInTheDocument()
+    fireEvent.click(rowButton(closed))
+    expect(rowButton(closed)).toHaveAttribute('aria-pressed', 'true')
+    expect(point(closed)).toBeInTheDocument()
+  })
+
+  it('expands Pareto to every costed effort variant of selected models within the active version', () => {
+    render(<App />)
+    fireEvent.click(screen.getAllByRole('button', { name: 'v4.2' })[0])
+    expandSection(/Model Details/)
+    expandSection(/Pareto Frontier/)
+    const table = screen.getByRole('table', { name: 'Model Details' })
+    const paretoSection = screen.getByRole('heading', { name: 'Pareto Frontier' }).closest('section') as HTMLElement
+    const point = (model: string) => within(paretoSection).queryByRole('button', {
+      name: (accessibleName) => accessibleName.startsWith(`${model},`),
+    })
+    const max = 'GPT-6 Astra (max)'
+    const xhigh = 'GPT-6 Astra (xhigh)'
+    const high = 'GPT-6 Astra (high)'
+
+    // Select only the max variant of this family in the Intelligence chart.
+    fireEvent.click(within(table).getByRole('button', { name: xhigh }))
+    fireEvent.click(within(table).getByRole('button', { name: high }))
+    expect(point(max)).toBeInTheDocument()
+    expect(point(xhigh)).not.toBeInTheDocument()
+    expect(point(high)).not.toBeInTheDocument()
+
+    const toggle = within(paretoSection).getByRole('switch', { name: 'Show all effort levels' })
+    fireEvent.click(toggle)
+    expect(toggle).toBeChecked()
+    expect(point(max)?.getAttribute('aria-label')).toContain('intelligence 55, cost $4,064.00')
+    expect(point(xhigh)?.getAttribute('aria-label')).toContain('intelligence 54, cost $2,778.00')
+    expect(point(high)?.getAttribute('aria-label')).toContain('intelligence 53, cost $2,039.00')
+    // Effort expansion is Pareto-only and does not reselect table rows.
+    expect(within(table).getByRole('button', { name: xhigh })).toHaveAttribute('aria-pressed', 'false')
+    expect(within(table).getByRole('button', { name: high })).toHaveAttribute('aria-pressed', 'false')
+
+    fireEvent.click(toggle)
+    expect(point(xhigh)).not.toBeInTheDocument()
+    expect(point(high)).not.toBeInTheDocument()
+  })
+
   it('lists every news.json entry in Hand Picked News as a dated link', () => {
     render(<App />)
     // Hand Picked News starts collapsed with a top-3 preview; open it so the

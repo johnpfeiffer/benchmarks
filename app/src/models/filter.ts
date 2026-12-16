@@ -28,6 +28,38 @@ export function presetSelectionIds(
   )
 }
 
+/** Explicit per-row choices layered over the current preset selection. */
+export type SelectionOverrides = ReadonlyMap<string, boolean>
+
+/** Apply manual includes/excludes without mutating the preset or overrides. */
+export function applySelectionOverrides(
+  presetIds: ReadonlySet<string>,
+  overrides: SelectionOverrides,
+): Set<string> {
+  const selected = new Set(presetIds)
+  for (const [id, include] of overrides) {
+    if (include) selected.add(id)
+    else selected.delete(id)
+  }
+  return selected
+}
+
+/**
+ * Toggle one row against its effective (preset plus overrides) state. A row
+ * returned to its preset state no longer needs an override.
+ */
+export function nextSelectionOverrides(
+  presetIds: ReadonlySet<string>,
+  overrides: SelectionOverrides,
+  id: string,
+): Map<string, boolean> {
+  const selected = overrides.get(id) ?? presetIds.has(id)
+  const next = new Map(overrides)
+  if (selected === presetIds.has(id)) next.set(id, !selected)
+  else next.delete(id)
+  return next
+}
+
 /**
  * The chart bar color per provider, first row with a color wins. Used by the
  * Model Details provider filter buttons, whose outlines carry the provider's

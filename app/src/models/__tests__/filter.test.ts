@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { openWeightIds, presetSelectionIds, providerColorMap } from '../filter'
+import { applySelectionOverrides, nextSelectionOverrides, openWeightIds, presetSelectionIds, providerColorMap } from '../filter'
 import type { ModelEntry } from '../types'
 
 const entries: ModelEntry[] = [
@@ -65,6 +65,33 @@ describe('presetSelectionIds', () => {
     presetSelectionIds(input, providers, false)
     expect(input).toEqual(entries)
     expect(providers).toEqual(new Set(['Google']))
+  })
+})
+
+describe('selection overrides', () => {
+  it('keeps explicit includes and excludes when the preset changes', () => {
+    const overrides = new Map([
+      ['openai:beta', true],
+      ['anthropic:alpha', false],
+    ])
+    const laterPreset = new Set(['anthropic:alpha', 'google:gamma', 'xai:delta'])
+
+    expect(applySelectionOverrides(laterPreset, overrides)).toEqual(
+      new Set(['openai:beta', 'google:gamma', 'xai:delta']),
+    )
+    expect(laterPreset).toEqual(new Set(['anthropic:alpha', 'google:gamma', 'xai:delta']))
+    expect(overrides).toEqual(new Map([['openai:beta', true], ['anthropic:alpha', false]]))
+  })
+
+  it('toggles against the effective selection and removes choices that return to the preset', () => {
+    const preset = new Set(['anthropic:alpha'])
+    const included = nextSelectionOverrides(preset, new Map(), 'openai:beta')
+    expect(included).toEqual(new Map([['openai:beta', true]]))
+    const excluded = nextSelectionOverrides(preset, included, 'anthropic:alpha')
+    expect(excluded).toEqual(new Map([['openai:beta', true], ['anthropic:alpha', false]]))
+    expect(nextSelectionOverrides(preset, excluded, 'anthropic:alpha')).toEqual(
+      new Map([['openai:beta', true]]),
+    )
   })
 })
 

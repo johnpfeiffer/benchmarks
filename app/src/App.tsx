@@ -15,16 +15,19 @@ import {
   sortModels,
   nextSortState,
   presetSelectionIds,
+  applySelectionOverrides,
+  nextSelectionOverrides,
   aaVersionsDesc,
   filterByAAVersion,
   DEFAULT_SORT,
   type ModelEntry,
   type SortField,
   type SortState,
+  type SelectionOverrides,
 } from './models'
 import { Dashboard, type DataSourceCredit } from './views/Dashboard'
 import { HISTORICAL_SNAPSHOTS } from './views/HistoricalIntelligenceCharts'
-import { PARETO_SNAPSHOT_DATE, paretoSnapshotFromModels } from './models/pareto'
+import { expandSelectedEffortVariants, PARETO_SNAPSHOT_DATE, paretoSnapshotFromModels } from './models/pareto'
 import rawIntelligenceData from './data/ai.json'
 // Historical snapshots: the 2026-10-27 backfill of Intelligence Index v4.3.2
 // rows, the 2026-09-04 backfill of v4.2 rows, the 2026-08-11 backfill of
@@ -53,11 +56,15 @@ export type AppContext = { app: string }
  * Controller: parses the embedded JSON once (upholding INV-001 at the gate),
  * owns the sort state, and feeds already-sorted data to the pure Dashboard view.
  */
-function useBenchmarkState(entries: readonly ModelEntry[]) {
+function useBenchmarkState(entries: readonly ModelEntry[], presetIds: ReadonlySet<string>) {
   const [sort, setSort] = useState<SortState>(DEFAULT_SORT)
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set(entries.map((entry) => entry.id)))
+  const [selectionOverrides, setSelectionOverrides] = useState<SelectionOverrides>(new Map())
 
   const sorted = useMemo(() => sortModels(entries, sort), [entries, sort])
+  const selectedIds = useMemo(
+    () => applySelectionOverrides(presetIds, selectionOverrides),
+    [presetIds, selectionOverrides],
+  )
   const chartEntries = useMemo(
     () => sorted.filter((entry) => selectedIds.has(entry.id)),
     [sorted, selectedIds],
@@ -68,23 +75,21 @@ function useBenchmarkState(entries: readonly ModelEntry[]) {
   }
 
   const handleToggleEntry = (id: string) => {
-    setSelectedIds((current) => {
-      const next = new Set(current)
-      if (next.has(id)) {
-        next.delete(id)
-      } else {
-        next.add(id)
-      }
-      return next
-    })
+    setSelectionOverrides((current) => nextSelectionOverrides(presetIds, current, id))
   }
 
-  /** Replace the entire selection (used by the "Open Weights Only" preset). */
-  const replaceSelection = (ids: ReadonlySet<string>) => {
-    setSelectedIds(new Set(ids))
-  }
+  const resetSelectionOverrides = () => setSelectionOverrides(new Map())
 
-  return { sorted, chartEntries, sort, selectedIds, handleSortChange, handleToggleEntry, replaceSelection }
+  return {
+    sorted,
+    chartEntries,
+    sort,
+    selectedIds,
+    selectionOverrides,
+    handleSortChange,
+    handleToggleEntry,
+    resetSelectionOverrides,
+  }
 }
 
 function DashboardPage() {
@@ -145,13 +150,16 @@ function DashboardPage() {
   const gpu = useMemo(() => parseGpuEntries(rawGpuData), [])
   const machines = useMemo(() => parseMachineEntries(rawMachineData), [])
 
-  // Entry ids are versionless (provider:model). A version switch resets the
-  // selection to exactly the shown version's models (see handleAAVersionChange):
-  // carrying a selection across snapshots with different model sets produced
-  // charts showing only a stray shared model.
-  const table = useBenchmarkState(intelligenceEntries)
   const [openWeightsOnly, setOpenWeightsOnly] = useState(false)
   const [providerFilters, setProviderFilters] = useState<ReadonlySet<string>>(new Set())
+  const presetIds = useMemo(
+    () => presetSelectionIds(intelligenceEntries, providerFilters, openWeightsOnly),
+    [intelligenceEntries, providerFilters, openWeightsOnly],
+  )
+  // Selection is derived from the current presets plus explicit row choices.
+  // Changing a major filter therefore cannot erase those manual overrides.
+  const table = useBenchmarkState(intelligenceEntries, presetIds)
+  const [showAllEffortLevels, setShowAllEffortLevels] = useState(false)
 
   // "Open Weights" and the per-provider buttons are composable selection
   // presets: the provider buttons toggle additively/subtractively (union of
@@ -164,21 +172,13 @@ function DashboardPage() {
     [intelligenceEntries],
   )
 
-  const handleToggleOpenWeights = () => {
-    const next = !openWeightsOnly
-    setOpenWeightsOnly(next)
-    table.replaceSelection(presetSelectionIds(intelligenceEntries, providerFilters, next))
-  }
+  const handleToggleOpenWeights = () => setOpenWeightsOnly((current) => !current)
 
   const handleToggleProvider = (provider: string) => {
     setProviderFilters((current) => {
       const next = new Set(current)
-      if (next.has(provider)) {
-        next.delete(provider)
-      } else {
-        next.add(provider)
-      }
-      table.replaceSelection(presetSelectionIds(intelligenceEntries, next, openWeightsOnly))
+      if (next.has(provider)) next.delete(provider)
+      else next.add(provider)
       return next
     })
   }
@@ -191,7 +191,7 @@ function DashboardPage() {
     setAaVersion(version)
     setOpenWeightsOnly(false)
     setProviderFilters(new Set())
-    table.replaceSelection(new Set(filterByAAVersion(allIntelligence, version).map((entry) => entry.id)))
+    table.resetSelectionOverrides()
   }
 
   // The Pareto Frontier uses the same selected models as the Intelligence
@@ -199,8 +199,11 @@ function DashboardPage() {
   // version's chart capture (the current ledger uses its model-page read date).
   const paretoDataset = useMemo(() => {
     const captured = HISTORICAL_SNAPSHOTS.find((snapshot) => snapshot.version === aaVersion)?.captured
-    return paretoSnapshotFromModels(table.chartEntries, aaVersion, captured ?? PARETO_SNAPSHOT_DATE)
-  }, [table.chartEntries, aaVersion])
+    const entries = showAllEffortLevels
+      ? expandSelectedEffortVariants(table.chartEntries, intelligenceEntries)
+      : table.chartEntries
+    return paretoSnapshotFromModels(entries, aaVersion, captured ?? PARETO_SNAPSHOT_DATE)
+  }, [table.chartEntries, intelligenceEntries, aaVersion, showAllEffortLevels])
 
   const sources: DataSourceCredit[] = [
     { label: 'Artificial Analysis Intelligence Index v5.0.2', href: 'https://artificialanalysis.ai/methodology/intelligence-benchmarking' },
@@ -257,8 +260,11 @@ function DashboardPage() {
       aaVersion={aaVersion}
       onAAVersionChange={handleAAVersionChange}
       paretoDataset={paretoDataset}
+      showAllEffortLevels={showAllEffortLevels}
+      onShowAllEffortLevelsChange={setShowAllEffortLevels}
       sort={table.sort}
       selectedIds={table.selectedIds}
+      selectionOverrides={table.selectionOverrides}
       onSortChange={table.handleSortChange}
       onToggleEntry={table.handleToggleEntry}
       openWeightsOnly={openWeightsOnly}
