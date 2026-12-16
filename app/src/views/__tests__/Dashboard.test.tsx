@@ -101,9 +101,9 @@ function DashboardController({ initialSort = DEFAULT_SORT, allEntries = entries,
     setSelectedIds(new Set(allEntries.filter((entry) => entry.aa_version === version).map((entry) => entry.id)))
   }
   // Mirror App.tsx: the Pareto published snapshot derives from the selected
-  // version's costed rows, dated by the version's chart capture.
+  // models' costed rows, dated by the selected version's chart capture.
   const paretoDataset = paretoSnapshotFromModels(
-    allEntries,
+    chartEntries,
     aaVersion,
     HISTORICAL_SNAPSHOTS.find((snapshot) => snapshot.version === aaVersion)?.captured ?? PARETO_SNAPSHOT_DATE,
   )
@@ -519,6 +519,29 @@ describe('Dashboard', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'v9.8' })[0])
     expect(within(section).getByText(/Intelligence Index v9\.8 · Snapshot/)).toBeInTheDocument()
     expect(within(section).queryByText(/Intelligence Index v9\.9 · Snapshot/)).not.toBeInTheDocument()
+  })
+
+  it('mirrors manual Intelligence selections in Pareto and recalculates its frontier', () => {
+    renderDashboard()
+    expandModelDetails()
+    fireEvent.click(screen.getByRole('button', { name: 'Pareto Frontier' }))
+    const section = screen.getByRole('heading', { name: 'Pareto Frontier' }).closest('section') as HTMLElement
+    const point = (model: string) => within(section).queryByRole('button', {
+      name: (accessibleName) => accessibleName.startsWith(`${model},`),
+    })
+
+    // Alpha dominates Gamma in the full dataset: lower cost and higher score.
+    expect(point('Alpha')?.getAttribute('aria-label')).toContain('Pareto frontier')
+    expect(point('Gamma')?.getAttribute('aria-label')).not.toContain('Pareto frontier')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Alpha' }))
+    expect(point('Alpha')).not.toBeInTheDocument()
+    expect(point('Gamma')?.getAttribute('aria-label')).toContain('Pareto frontier')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Beta' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Gamma' }))
+    expect(within(section).getByText(/No total eval costs are published/)).toBeInTheDocument()
+    expect(within(section).queryByRole('group', { name: 'Intelligence versus total benchmark cost scatter chart' })).not.toBeInTheDocument()
   })
 
   it('sorts news by date desc by default and toggles to asc when the sort label is clicked', () => {

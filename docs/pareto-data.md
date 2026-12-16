@@ -5,14 +5,16 @@ cost** (USD, log scale) and shades the region meeting the visitor's targets.
 
 ## Default snapshot
 
-The published default is not a separate data file. It is derived at load time
-from the `app/src/data/ai.json` rows that carry a `cost_usd` field
-(`paretoSnapshotFromModels` in `app/src/models/pareto.ts`), so every plotted
-point pairs a score and a cost read from the same Artificial Analysis model
-page under the same index version. `ai.json` keeps one block of rows per
-index version (`aa_version`), and `PARETO_SNAPSHOT_AA_VERSION` pins the block
-the points are drawn from. The derivation sets `sample: false`; rows
-without a verified cost are simply not plotted.
+The published default is not a separate data file. It is derived from the
+selected Intelligence models in the active version, keeping rows that carry a
+`cost_usd` field (`paretoSnapshotFromModels` in
+`app/src/models/pareto.ts`). Every plotted point pairs a score and a cost read
+from the same Artificial Analysis model page under the same index version.
+Manual model toggles, Open Weights, and provider filters therefore update the
+points and recalculate the frontier. `ai.json` keeps one block of rows per
+index version (`aa_version`), and `PARETO_SNAPSHOT_AA_VERSION` pins the initial
+block. The derivation sets `sample: false`; selected rows without a verified
+cost are simply not plotted.
 
 `PARETO_SNAPSHOT_AA_VERSION`, `PARETO_SNAPSHOT_VERSION`, and
 `PARETO_SNAPSHOT_DATE` (same file) label the snapshot. Bump them whenever
@@ -56,9 +58,10 @@ Validation rules (`parseParetoDataset`):
   - `provider` + `model` pairs must be unique.
 
 Pasted data is validated before it replaces the chart, lives only in the
-browser session (it stays shown across index-version switches), and is
-cleared on refresh. "Reload published data" restores the selected version's
-snapshot derived from the costed `ai.json`/backfill rows.
+browser session (it stays shown across index-version and model-selection
+changes), and is cleared on refresh. "Reload published data" restores the
+current version and selection's snapshot derived from the costed
+`ai.json`/backfill rows.
 
 ## Refreshing the real data
 
@@ -77,8 +80,8 @@ snapshot derived from the costed `ai.json`/backfill rows.
    stays atomic.
 3. If the index version changed, bump the current-ledger snapshot constants
    (`PARETO_SNAPSHOT_AA_VERSION` and `PARETO_SNAPSHOT_DATE` — the Pareto
-   chart derives per-version snapshots automatically from the selected
-   version's costed rows, so only the default's metadata needs the bump; a
+   chart derives snapshots automatically from the selected version and
+   models' costed rows, so only the default's metadata needs the bump; a
    superseded version's snapshot is dated by its `HISTORICAL_SNAPSHOTS`
    capture entry), update the
    footer credit (`sources[0]` in `App.tsx`) to the new version article, and

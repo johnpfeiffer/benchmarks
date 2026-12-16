@@ -264,6 +264,36 @@ describe('acceptance: every JSON row appears in the UI', { timeout: 20000 }, () 
     expect(within(section).getByText(/Intelligence Index v3\.0 · Snapshot 2025-12-30/)).toBeInTheDocument()
   })
 
+  it('mirrors open-weight Intelligence selections in Pareto and recalculates its frontier', () => {
+    render(<App />)
+    expandSection(/Model Details/)
+    expandSection(/Pareto Frontier/)
+    const table = screen.getByRole('table', { name: 'Model Details' })
+    const intelligenceSection = table.closest('section') as HTMLElement
+    const section = screen.getByRole('heading', { name: 'Pareto Frontier' }).closest('section') as HTMLElement
+    const point = (model: string) => within(section).queryByRole('button', {
+      name: (accessibleName) => accessibleName.startsWith(`${model},`),
+    })
+
+    // Independently verified from ai.json: closed-weight models dominate Kimi
+    // and Amazon in the full set, but not within the open-weight subset.
+    expect(point('Kimi K3.1 Pro')?.getAttribute('aria-label')).not.toContain('Pareto frontier')
+    expect(point('Amazon Ergo')?.getAttribute('aria-label')).not.toContain('Pareto frontier')
+    expect(point('Gemini 4 Carbon (high)')).toBeInTheDocument()
+
+    fireEvent.click(within(intelligenceSection).getByRole('button', { name: 'Open Weights' }))
+
+    expect(point('Kimi K3.1 Pro')?.getAttribute('aria-label')).toContain('Pareto frontier')
+    expect(point('Amazon Ergo')?.getAttribute('aria-label')).toContain('Pareto frontier')
+    for (const entry of latestIntelligence.filter((entry) => entry.cost_usd !== undefined)) {
+      if (entry.open_weight) {
+        expect(point(entry.model), entry.model).toBeInTheDocument()
+      } else {
+        expect(point(entry.model), entry.model).not.toBeInTheDocument()
+      }
+    }
+  })
+
   it('lists every news.json entry in Hand Picked News as a dated link', () => {
     render(<App />)
     // Hand Picked News starts collapsed with a top-3 preview; open it so the

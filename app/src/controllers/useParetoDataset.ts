@@ -3,11 +3,11 @@ import { parseParetoDataset, type ParetoDataset } from '../models/pareto'
 
 /**
  * The published snapshot comes from the controller, derived from the
- * selected index version's costed rows (models/pareto.paretoSnapshotFromModels;
+ * selected version and models' costed rows
+ * (models/pareto.paretoSnapshotFromModels;
  * the real data's per-version validity is pinned in data.test.ts). Pasted
- * data overrides it for the browser session — including across version
- * switches — until Reload restores the selected version's published
- * snapshot.
+ * data overrides it for the browser session — including across version and
+ * selection changes — until Reload restores the current published snapshot.
  */
 export function useParetoDataset(published: ParetoDataset) {
   const [pasted, setPasted] = useState<ParetoDataset | null>(null)
