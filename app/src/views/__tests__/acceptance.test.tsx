@@ -238,11 +238,15 @@ describe('acceptance: every JSON row appears in the UI', { timeout: 20000 }, () 
     const section = screen.getByRole('heading', { name: 'Pareto Frontier' }).closest('section') as HTMLElement
     // Newest version by default: the current ledger dated by its page reads.
     expect(within(section).getByText(/Intelligence Index v5\.1 · Snapshot 2026-12-19/)).toBeInTheDocument()
-    // v4.3.2 has no captured charts, so its snapshot date falls back to the
-    // current ledger's page-read date.
+    // v5.0.2 is dated by its archive capture (2026-12-16), not the current
+    // ledger's read date.
+    fireEvent.click(screen.getAllByRole('button', { name: 'v5.0.2' })[0])
+    expect(within(section).getByText(/Intelligence Index v5\.0\.2 · Snapshot 2026-12-16/)).toBeInTheDocument()
+    // v4.3.2 has no captured charts either; its snapshot still dates by its
+    // own archive capture (2026-10-27), never the current ledger's read date.
     fireEvent.click(screen.getAllByRole('button', { name: 'v4.3.2' })[0])
-    expect(within(section).getByText(/Intelligence Index v4\.3\.2 · Snapshot 2026-12-19/)).toBeInTheDocument()
-    // Historical versions are dated by their chart capture.
+    expect(within(section).getByText(/Intelligence Index v4\.3\.2 · Snapshot 2026-10-27/)).toBeInTheDocument()
+    // Historical versions with chart captures use the same archive dates.
     fireEvent.click(screen.getAllByRole('button', { name: 'v4.2' })[0])
     expect(within(section).getByText(/Intelligence Index v4\.2 · Snapshot 2026-09-04/)).toBeInTheDocument()
     fireEvent.click(screen.getAllByRole('button', { name: 'v4.1.1' })[0])

@@ -4,6 +4,7 @@ import { mergeHardwareIntelligence, mergeHardwareProgress, modelMatchKey } from 
 import { aaVersionsDesc, filterByAAVersion } from '../version'
 import { parseParetoDataset, paretoSnapshotFromModels } from '../pareto'
 import rawIntelligenceData from '../../data/ai.json'
+import { INTELLIGENCE_SNAPSHOT_DATES } from '../../data/intelligenceSnapshots'
 import rawHistoricalV502Data from '../../data/ai-2026-12-16.json'
 import rawHistoricalV432Data from '../../data/ai-2026-10-27.json'
 import rawHistoricalV42Data from '../../data/ai-2026-09-04.json'
@@ -102,6 +103,8 @@ describe('embedded data integrity', () => {
     ['2026-02-19', 'v4.0.2', rawHistoricalV402Data],
     ['2025-12-30', 'v3.0', rawHistoricalV30Data],
   ] as const)('the %s backfill holds only %s rows that meet the ai.json conventions', (date, version, raw) => {
+    // The Pareto snapshot caption dates this version by the shared map.
+    expect(INTELLIGENCE_SNAPSHOT_DATES[version]).toBe(date)
     const backfill = parseModelEntries(raw)
     expect(backfill.length).toBeGreaterThan(0)
     const keys = backfill.map((entry) => `${entry.aa_version}:${entry.model}`)
