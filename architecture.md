@@ -35,6 +35,7 @@ the views. The `App` component is the controller (owns state and data flow).
 ```mermaid
 flowchart TD
     AIJSON["data/ai.json<br/>(embedded current ledger)"] --> App["App.tsx<br/>(controller)"]
+    AIHIST502["data/ai-2026-12-16.json<br/>(embedded v5.0.2 backfill)"] --> App
     AIHIST432["data/ai-2026-10-27.json<br/>(embedded v4.3.2 backfill)"] --> App
     AIHIST42["data/ai-2026-09-04.json<br/>(embedded v4.2 backfill)"] --> App
     AIHIST411["data/ai-2026-08-11.json<br/>(embedded v4.1.1 backfill)"] --> App
@@ -111,15 +112,21 @@ from the newest block. Entry ids are versionless (`provider:model`), and a
 version switch resets the selection to exactly the shown version's models
 (carrying a selection across snapshots with different model sets produced
 charts showing only a stray shared model). Each superseded index version is
-kept as an immutable point-in-time snapshot file: the v4.3.2 snapshot is the
+kept as an immutable point-in-time snapshot file: the v5.0.2 snapshot is the
+2026-12-16 capture in `data/ai-2026-12-16.json`, the v4.3.2 snapshot is the
 2026-10-27 capture in `data/ai-2026-10-27.json`, the v4.2 snapshot is the
 2026-09-04 capture in `data/ai-2026-09-04.json`, the v4.1.1
 snapshot is a 2026-08-11 backfill kept in `data/ai-2026-08-11.json`, the
 v4.0.2 snapshot a 2026-02-19 backfill kept in `data/ai-2026-02-19.json`, and
 the v3.0 snapshot a 2025-12-30 backfill kept in `data/ai-2025-12-30.json`,
 all concatenated with `ai.json` at parse time. `ai.json` itself holds only
-the current ledger (the newest index version, today v5.0.2); snapshot files
-are never merged into it, so the toggle lists v5.0.2, v4.3.2, v4.2, v4.1.1, v4.0.2, and v3.0.
+the current ledger (the newest index version, today v5.1); snapshot files
+are never merged into it, so the toggle lists v5.1, v5.0.2, v4.3.2, v4.2, v4.1.1, v4.0.2, and v3.0.
+A composition-changing revision (v5.0.2 → v5.1, 2026-12-19: CritPt v2 replaced
+by FrontierPhysics, AutomationBench-AA 1.5, GDP.pdf v1.1) instead freezes the
+whole previous ledger into its dated archive and rebuilds `ai.json` from the
+new version's model pages; models AA has not re-measured under the new suite
+exist only in the archive.
 A minor regrade that keeps the same evaluation suite (v5.0 → v5.0.1, CritPt
 v2 robustness fixes, 2026-11-04; v5.0.1 → v5.0.2, 2026-11-27) is applied as an in-place retag of the whole
 ledger — AA regrades every measured model, so every row takes the new tag and
@@ -254,7 +261,7 @@ All views are pure (props in, callbacks out, no business logic):
   outline is an inline style so MUI's selected/hover styles never override
   it.
 - `Footer` - composes the shared `SiteFooter` (`johnutilsjs/ui`, `repo="benchmarks"`, centered built-by line + source links) with the credits for the non-GPU data sources,
-  [Artificial Analysis Intelligence Index v5.0.2](https://artificialanalysis.ai/methodology/intelligence-benchmarking)
+  [Artificial Analysis Intelligence Index v5.1](https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5-1)
   (the label names the newest index version present in `ai.json`; bump both
   the label and the URL when a new version block lands — link the
   announcement article when one exists, otherwise the methodology page whose
@@ -406,8 +413,8 @@ All views are pure (props in, callbacks out, no business logic):
   ("Local AI Machines") with source links below, then footer. The Model
   Details summary carries the index-version toggle (MUI `ToggleButtonGroup`)
   that swaps the chart and details table between the version blocks of
-  `ai.json` plus the v4.3.2, v4.2, v4.1.1, v4.0.2, and v3.0 backfills
-  (`data/ai-2026-10-27.json`, `data/ai-2026-09-04.json`, `data/ai-2026-08-11.json`, `data/ai-2026-02-19.json`,
+  `ai.json` plus the v5.0.2, v4.3.2, v4.2, v4.1.1, v4.0.2, and v3.0 backfills
+  (`data/ai-2026-12-16.json`, `data/ai-2026-10-27.json`, `data/ai-2026-09-04.json`, `data/ai-2026-08-11.json`, `data/ai-2026-02-19.json`,
   `data/ai-2025-12-30.json`); with the details table directly below the
   chart, a separate chart-header toggle would be duplicative, so this summary
   toggle is the only selector. It renders
@@ -420,7 +427,7 @@ All views are pure (props in, callbacks out, no business logic):
 ### Controller (`App.tsx`)
 
 Parses embedded JSON once (`useMemo`) — `ai.json` concatenated with the
-`ai-2026-10-27.json` v4.3.2, `ai-2026-09-04.json` v4.2, `ai-2026-08-11.json` v4.1.1, `ai-2026-02-19.json` v4.0.2, and
+`ai-2026-12-16.json` v5.0.2, `ai-2026-10-27.json` v4.3.2, `ai-2026-09-04.json` v4.2, `ai-2026-08-11.json` v4.1.1, `ai-2026-02-19.json` v4.0.2, and
 `ai-2025-12-30.json` v3.0 backfills, plus
 validated newest-first news,
 HuggingFace hardware entries plus beyond-Unsloth resource links
