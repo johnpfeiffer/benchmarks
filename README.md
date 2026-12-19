@@ -40,8 +40,8 @@ and `− Model` chips in the filter area. Later preset changes preserve those
 manual includes and excludes in both Intelligence and Pareto; switching versions
 clears them.
 
-The v4.3.2, v4.2, v4.1.1, v4.0.2, and v3.0 snapshots live in
-`app/src/data/ai-2026-10-27.json`, `app/src/data/ai-2026-09-04.json`, `app/src/data/ai-2026-08-11.json`, `app/src/data/ai-2026-02-19.json`, and `app/src/data/ai-2025-12-30.json`, which the app concatenates with `ai.json`.
+The v5.0.2, v4.3.2, v4.2, v4.1.1, v4.0.2, and v3.0 snapshots live in
+`app/src/data/ai-2026-12-16.json`, `app/src/data/ai-2026-10-27.json`, `app/src/data/ai-2026-09-04.json`, `app/src/data/ai-2026-08-11.json`, `app/src/data/ai-2026-02-19.json`, and `app/src/data/ai-2025-12-30.json`, which the app concatenates with `ai.json`.
 
 The captured v4.1.1, v4.0.2, and v3.0 charts also live in the collapsed "Historical Artificial Analysis Intelligence charts" expander below Model Details,
 each block crediting its version's archived methodology page.

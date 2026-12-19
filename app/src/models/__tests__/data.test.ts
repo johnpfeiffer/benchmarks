@@ -4,6 +4,7 @@ import { mergeHardwareIntelligence, mergeHardwareProgress, modelMatchKey } from 
 import { aaVersionsDesc, filterByAAVersion } from '../version'
 import { parseParetoDataset, paretoSnapshotFromModels } from '../pareto'
 import rawIntelligenceData from '../../data/ai.json'
+import rawHistoricalV502Data from '../../data/ai-2026-12-16.json'
 import rawHistoricalV432Data from '../../data/ai-2026-10-27.json'
 import rawHistoricalV42Data from '../../data/ai-2026-09-04.json'
 import rawHistoricalV411Data from '../../data/ai-2026-08-11.json'
@@ -94,6 +95,7 @@ describe('embedded data integrity', () => {
   // unique (model, version) pairs, a bar color and a release date on every
   // row, and no (model, version) pair shared with ai.json.
   it.each([
+    ['2026-12-16', 'v5.0.2', rawHistoricalV502Data],
     ['2026-10-27', 'v4.3.2', rawHistoricalV432Data],
     ['2026-09-04', 'v4.2', rawHistoricalV42Data],
     ['2026-08-11', 'v4.1.1', rawHistoricalV411Data],
