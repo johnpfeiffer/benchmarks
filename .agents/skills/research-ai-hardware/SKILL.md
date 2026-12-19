@@ -69,8 +69,8 @@ Row shape: `{ "model", "provider", "total_params", "iq1_m_gb",
   enumerates all GGUF repos (395 as of 2026-11-22; the default page size
   truncates). A 401 from the model API means the repo does not exist
   (or is private) — calibrate against a known-good repo before concluding.
-  Do not add rows for models with no Unsloth repo (e.g. Kimi K3.1 /
-  K3.1 Pro had none as of 2026-11-22).
+  Do not add rows for models with no Unsloth GGUF repo (Kimi K3.1 Pro still
+  had none on 2026-12-19; its NVFP4/vLLM links belong under Beyond Unsloth).
 - Quant shard sums: `https://huggingface.co/api/models/unsloth/<Repo>/tree/main?recursive=true&expand=false`
   lists every file with sizes; sum all `.gguf` shards whose path contains
   the quant tag (UD-IQ1_M, UD-Q2_K_XL, UD-Q4_K_XL).

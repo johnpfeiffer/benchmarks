@@ -406,6 +406,21 @@ describe('acceptance: every JSON row appears in the UI', { timeout: 20000 }, () 
     }
   })
 
+  it('curates the requested Unsloth rows and shows DeepSeek 1214 measured sizes', () => {
+    render(<App />)
+    const table = screen.getByRole('table', { name: 'Unsloth Open Weight Hosting Sizes' })
+
+    expect(within(table).queryByRole('link', { name: 'GLM-5.2 (max)' })).not.toBeInTheDocument()
+    expect(within(table).queryByRole('link', { name: 'Qwen3.8 2.4T A95B' })).not.toBeInTheDocument()
+
+    const link = within(table).getByRole('link', { name: 'DeepSeek V4.1 Flash 1214' })
+    expect(link).toHaveAttribute('href', 'https://huggingface.co/unsloth/DeepSeek-V4.1-Flash-1214-GGUF')
+    const row = link.closest('tr') as HTMLElement
+    for (const value of ['DeepSeek', '763B', '250.4', '334.79', '506.85', '330.2']) {
+      expect(row).toHaveTextContent(value)
+    }
+  })
+
   it('marks the maintainer-flagged unusable 6.2 models with struck names, dotted scores, and dashed bars', () => {
     render(<App />)
     expandSection(/Model Details/)
