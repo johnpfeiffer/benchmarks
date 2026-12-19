@@ -13,7 +13,7 @@ import {
 } from '@mui/material'
 import type { HardwareEntry } from '../models'
 
-type SortField = 'model' | 'provider' | 'intelligence_score' | 'progress' | 'total_params' | 'iq1_m_gb' | 'q2_k_xl_gb' | 'q4_k_xl_gb'
+type SortField = 'model' | 'provider' | 'intelligence_score' | 'progress' | 'total_params' | 'iq1_m_gb' | 'q2_k_xl_gb' | 'q4_k_xl_gb' | 'other_format' | 'other_size_gb'
 type SortDirection = 'asc' | 'desc'
 interface SortState { field: SortField; direction: SortDirection }
 
@@ -41,6 +41,8 @@ function fieldValue(entry: HardwareEntry, field: SortField): string | number | n
     case 'iq1_m_gb': return entry.iq1_m_gb
     case 'q2_k_xl_gb': return entry.q2_k_xl_gb
     case 'q4_k_xl_gb': return entry.q4_k_xl_gb
+    case 'other_format': return entry.other_format ?? null
+    case 'other_size_gb': return entry.other_size_gb ?? null
   }
 }
 
@@ -72,7 +74,7 @@ interface HardwareTableProps {
   aaVersion: string
 }
 
-/** Sortable table of Unsloth GGUF estimated hardware sizes for dynamic quants, ordered by intelligence by default. */
+/** Sortable table of Unsloth UD quants and other published artifacts, ordered by intelligence by default. */
 export function HardwareTable({ entries, title, aaVersion }: HardwareTableProps) {
   const [sort, setSort] = useState<SortState>(DEFAULT_SORT)
 
@@ -85,6 +87,8 @@ export function HardwareTable({ entries, title, aaVersion }: HardwareTableProps)
     { label: 'UD-IQ1_M (GB)', field: 'iq1_m_gb' },
     { label: 'UD-Q2_K_XL (GB)', field: 'q2_k_xl_gb' },
     { label: 'UD-Q4_K_XL (GB)', field: 'q4_k_xl_gb' },
+    { label: 'Other format', field: 'other_format' },
+    { label: 'Other size (GB)', field: 'other_size_gb' },
   ]
 
   const sorted = useMemo(() => {
@@ -137,6 +141,8 @@ export function HardwareTable({ entries, title, aaVersion }: HardwareTableProps)
                 <TableCell>{entry.iq1_m_gb ?? '*'}</TableCell>
                 <TableCell>{entry.q2_k_xl_gb ?? '*'}</TableCell>
                 <TableCell>{entry.q4_k_xl_gb ?? '*'}</TableCell>
+                <TableCell>{entry.other_format ?? '*'}</TableCell>
+                <TableCell>{entry.other_size_gb ?? '*'}</TableCell>
               </TableRow>
             ))}
           </TableBody>

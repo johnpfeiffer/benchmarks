@@ -1,6 +1,7 @@
 [
   {"model": "Inkling", "provider": "Thinking Machines", "total_params": "264B", "iq1_m_gb": 78.8, "q2_k_xl_gb": 87.9, "q4_k_xl_gb": 163, "url": "https://huggingface.co/unsloth/Inkling-Small-GGUF"},
   {"model": "Kimi K3", "provider": "Moonshot AI", "total_params": "2.8T", "iq1_m_gb": 649, "q2_k_xl_gb": 861, "q4_k_xl_gb": 1510, "url": "https://huggingface.co/unsloth/Kimi-K3-GGUF"},
+  {"model": "Kimi K3.1 Pro", "provider": "Moonshot AI", "total_params": "2.8T", "iq1_m_gb": null, "q2_k_xl_gb": null, "q4_k_xl_gb": null, "other_format": "Safetensors (8-bit/BF16)", "other_size_gb": 1561.29, "url": "https://huggingface.co/unsloth/Kimi-K3.1-Pro"},
   {"model": "GLM-5.3 (max)", "provider": "Z AI", "total_params": "754B", "iq1_m_gb": 228, "q2_k_xl_gb": 254, "q4_k_xl_gb": 467, "url": "https://huggingface.co/unsloth/GLM-5.3-GGUF"},
   {"model": "GLM-5.3 Flash", "provider": "Z AI", "total_params": "320B", "iq1_m_gb": 97.6, "q2_k_xl_gb": 109, "q4_k_xl_gb": 200, "url": "https://huggingface.co/unsloth/GLM-5.3-Flash-GGUF"},
   {"model": "Gemma 4 31B", "provider": "Google", "total_params": "31B", "iq1_m_gb": null, "q2_k_xl_gb": 11.8, "q4_k_xl_gb": 18.8, "url": "https://huggingface.co/unsloth/gemma-4-31B-it-GGUF"},

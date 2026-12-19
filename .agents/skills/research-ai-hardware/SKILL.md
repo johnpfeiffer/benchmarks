@@ -39,14 +39,17 @@ Operational consequences:
 - The UD-quant sizes are part of the point: they show yesterday's
   frontier running on today's desk, which is what progress looks like
   when you can hold the files.
-## hardware.json — Unsloth GGUF quant sizes
+## hardware.json — Unsloth artifact sizes
 
 Row shape: `{ "model", "provider", "total_params", "iq1_m_gb",
-"q2_k_xl_gb", "q4_k_xl_gb", "url" }`.
+"q2_k_xl_gb", "q4_k_xl_gb", "other_format"?, "other_size_gb"?,
+"url" }`. The optional `other_*` fields describe a published non-UD
+Unsloth artifact; never put its size in a UD quant column.
 
-- Source of truth: the Unsloth GGUF repos on Hugging Face,
-  `https://huggingface.co/unsloth/<Model>-GGUF` (the org root
-  `https://huggingface.co/unsloth` is the section's credited source).
+- Source of truth: the actual Unsloth repos on Hugging Face. GGUF repos
+  (`https://huggingface.co/unsloth/<Model>-GGUF`) back the UD columns;
+  non-GGUF repos back the optional `other_*` fields. The org root
+  `https://huggingface.co/unsloth` is the section's credited source.
 - The three quant columns are the GGUF file sizes in GB for Unsloth's
   dynamic quants: `UD-IQ1_M`, `UD-Q2_K_XL`, `UD-Q4_K_XL`. Read
   them from the repo's file list (per-quant directories or flat
@@ -69,11 +72,19 @@ Row shape: `{ "model", "provider", "total_params", "iq1_m_gb",
   enumerates all GGUF repos (395 as of 2026-11-22; the default page size
   truncates). A 401 from the model API means the repo does not exist
   (or is private) — calibrate against a known-good repo before concluding.
-  Do not add rows for models with no Unsloth GGUF repo (Kimi K3.1 Pro still
-  had none on 2026-12-19; its NVFP4/vLLM links belong under Beyond Unsloth).
+  Absence of a GGUF repo does not exclude a model when Unsloth publishes
+  another usable artifact. Use `other_format` and `other_size_gb` for that
+  artifact, leave all three UD columns null, and link the actual Unsloth repo.
 - Quant shard sums: `https://huggingface.co/api/models/unsloth/<Repo>/tree/main?recursive=true&expand=false`
   lists every file with sizes; sum all `.gguf` shards whose path contains
-  the quant tag (UD-IQ1_M, UD-Q2_K_XL, UD-Q4_K_XL).
+  the quant tag (UD-IQ1_M, UD-Q2_K_XL, UD-Q4_K_XL). For a non-GGUF artifact,
+  sum its `.safetensors` weight shards (exclude the JSON index) and divide
+  by 1e9. Inspect the API's parameter dtypes before naming the format: BF16
+  metadata can coexist with quantized tensors, so do not call the whole
+  checkpoint BF16 unless that is actually its format.
+- Kimi K3.1 Pro example (verified 2026-12-19): `unsloth/Kimi-K3.1-Pro` has
+  96 mixed U8/BF16 safetensors shards totaling 1561.29 SI GB, represented
+  as `other_format: "Safetensors (8-bit/BF16)"`; it is not a UD GGUF row.
 
 ## Beyond-Unsloth resources
 
@@ -85,8 +96,11 @@ area beyond Unsloth; good-enough coverage beats waiting for perfect).
 First entries (2026-11-27): nvidia/Kimi-K3.1-Pro-NVFP4, vLLM recipes for
 Kimi K3.1 Pro and Inkling 2 Small. Local engines that load Unsloth GGUFs
 also qualify (2026-12-07: Inco Splash, Apple-silicon engine loading
-upstream Unsloth GGUF + MLX) — link the engine repo, not a model page. The UD-quant table itself stays
-Unsloth-only; do not mix other quant schemes into its GB columns.
+upstream Unsloth GGUF + MLX) — link the engine repo, not a model page.
+The table itself stays Unsloth-only, and its UD columns stay UD-only.
+Non-UD Unsloth artifacts use the `other_*` columns; releases from other
+publishers stay under Beyond Unsloth. Include a measured weight-shard size
+in the resource label when useful (NVIDIA Kimi K3.1 Pro NVFP4: 1605.13 GB).
 
 ## progress.json — AA Progress Index (cross-version scale)
 

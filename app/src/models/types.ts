@@ -93,6 +93,10 @@ export interface RawHardwareEntry {
   q2_k_xl_gb: number | null
   /** UD-Q4_K_XL quant size in GB, or null when the quant is not published. */
   q4_k_xl_gb: number | null
+  /** Format of a published non-UD artifact, such as mixed-dtype safetensors. */
+  other_format?: string
+  /** Weight-shard size of the non-UD artifact in SI GB. */
+  other_size_gb?: number
   /** HuggingFace model page URL. */
   url: string
 }
@@ -105,6 +109,8 @@ export interface HardwareEntry {
   iq1_m_gb: number | null
   q2_k_xl_gb: number | null
   q4_k_xl_gb: number | null
+  other_format?: string
+  other_size_gb?: number
   url: string
   /**
    * Artificial Analysis intelligence score, attached by the controller via
