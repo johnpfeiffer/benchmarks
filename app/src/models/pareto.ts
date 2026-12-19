@@ -24,16 +24,16 @@ export interface ParetoDataset {
  * both when a new index version becomes the current ledger. Historical
  * versions derive their snapshot from the same function, dated by the
  * capture date of their backfill (see HISTORICAL_SNAPSHOTS).
- * v5.0.2 (2026-11-27) is a regrade of v5.0.1 (same 9 evaluations): AA
- * regraded every measured model, so the whole ledger was retagged in place
- * and no v5.0.1 block or archive remains (same treatment as v5.0 → v5.0.1).
- * Scores and costs were re-read from the v5.0.2 model pages (a cost pairs
- * with the score of the same version); Neon 61→62, Argon 50→51, Kimi K3.1
- * Pro 46→47, Inkling 12→13, DS V4.1 Flash 33→32, Qwen Flash Next 29→28.
+ * v5.1 (2026-12-19) is composition-changing: CritPt v2 was replaced by
+ * FrontierPhysics (same 10% weight), AutomationBench-AA upgraded to 1.5
+ * (100 tasks x3 runs), and GDP.pdf to v1.1 (agents for generation and
+ * grading). The whole v5.0.2 ledger moved to the frozen ai-2026-12-16.json
+ * archive; ai.json holds only v5.1 rows, re-read from the v5.1 model pages
+ * on 2026-12-19 (21 of 38 models had a measured v5.1 aggregate).
  */
-export const PARETO_SNAPSHOT_AA_VERSION = 'v5.0.2'
+export const PARETO_SNAPSHOT_AA_VERSION = 'v5.1'
 export const PARETO_SNAPSHOT_VERSION = `Artificial Analysis Intelligence Index ${PARETO_SNAPSHOT_AA_VERSION}`
-export const PARETO_SNAPSHOT_DATE = '2026-11-27'
+export const PARETO_SNAPSHOT_DATE = '2026-12-19'
 
 function effortFamilyKey(entry: ModelEntry): string {
   return `${entry.aa_version}\0${entry.provider.toLowerCase()}\0${modelMatchKey(entry.model)}`

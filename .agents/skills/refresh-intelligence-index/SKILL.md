@@ -98,9 +98,12 @@ progress instead of just change.
    `benchmark_version` field of `aa-model --json` on a few model pages.
 2. Archive the superseded version's rows from `app/src/data/ai.json`
    into `app/src/data/ai-YYYY-MM-DD.json` (dated by that snapshot's last
-   capture date) and wire the new backfill file into `app/src/App.tsx`,
-   `app/src/models/__tests__/data.test.ts`,
-   `app/src/views/__tests__/acceptance.test.tsx`, `architecture.md`, and
+   capture date) and wire the new backfill file into
+   `app/src/data/intelligenceSnapshots.ts` (the shared current+archive
+   list consumed by both `App.tsx` and the acceptance suite — add it
+   there once; before this module existed, mirrored concatenations
+   drifted and the acceptance suite silently lost the new snapshot),
+   `app/src/models/__tests__/data.test.ts`, `architecture.md`, and
    `README.md`.
 3. For every model with a published measured aggregate under the new
    version, insert its row into `app/src/data/ai.json`:
@@ -140,6 +143,10 @@ Version bumps touch hardcoded expectations beyond the data:
   (`Intelligence Index vX.Y.Z · Snapshot <date>`), the historical
   fallback-date assertions (versions without chart captures inherit the
   current snapshot date), and the footer-credit link name.
+- Unusable-flag fixtures: when a flagged model has no aggregate under
+  the new version, its struck-name/dashed-bar assertions must switch to
+  the archive version's toggle view (done for GPT-6.2 Astra and Claude
+  Opus 5 in the v5.1 migration, which selected v5.0.2 first).
 - Negative fixtures: tests that assert "model X is absent from the
   current ledger" must use a model that genuinely has no current row —
   when X gets added, pick another unmeasured model (precedent: Claude
