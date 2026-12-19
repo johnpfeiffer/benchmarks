@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { parseDecisionEntries, parseModelEntries, parseMachineEntries, InvariantError } from '../parse'
-import type { RawDecisionEntry, RawMachineEntry, RawModelEntry } from '../types'
+import { parseDecisionEntries, parseHardwareEntries, parseModelEntries, parseMachineEntries, InvariantError } from '../parse'
+import type { RawDecisionEntry, RawHardwareEntry, RawMachineEntry, RawModelEntry } from '../types'
 
 const valid: RawModelEntry[] = [
   { model: 'Alpha', intelligence_score: 60, aa_version: 'v4.3', provider: 'Anthropic', open_weight: true },
@@ -192,6 +192,24 @@ describe('parseModelEntries', () => {
     const input = [...valid]
     parseModelEntries(input)
     expect(input).toEqual(valid)
+  })
+})
+
+describe('parseHardwareEntries', () => {
+  it('preserves a non-UD artifact format and size without inventing UD quants', () => {
+    const row: RawHardwareEntry = {
+      model: 'Kimi K3.1 Pro',
+      provider: 'Moonshot AI',
+      total_params: '2.8T',
+      iq1_m_gb: null,
+      q2_k_xl_gb: null,
+      q4_k_xl_gb: null,
+      other_format: 'Safetensors (8-bit/BF16)',
+      other_size_gb: 1561.29,
+      url: 'https://huggingface.co/unsloth/Kimi-K3.1-Pro',
+    }
+
+    expect(parseHardwareEntries([row])).toEqual([row])
   })
 })
 

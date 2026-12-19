@@ -216,7 +216,7 @@ function DashboardPage() {
   // Beyond-Unsloth resources for running local models (maintainer, 2026-11-27):
   // quant releases and serving recipes that don't fit the UD-quant columns.
   const hardwareResources: DataSourceCredit[] = [
-    { label: 'NVIDIA Kimi K3.1 Pro NVFP4 (Hugging Face)', href: 'https://huggingface.co/nvidia/Kimi-K3.1-Pro-NVFP4' },
+    { label: 'NVIDIA Kimi K3.1 Pro NVFP4 — 1,605.13 GB (Hugging Face)', href: 'https://huggingface.co/nvidia/Kimi-K3.1-Pro-NVFP4' },
     { label: 'vLLM recipe: Kimi K3.1 Pro', href: 'https://recipes.vllm.ai/moonshotai/Kimi-K3.1-Pro' },
     { label: 'vLLM recipe: Inkling 2 Small', href: 'https://recipes.vllm.ai/thinkingmachines/Inkling-2-Small' },
     { label: 'Inco Splash — Apple-silicon engine (loads Unsloth GGUF + MLX)', href: 'https://github.com/incoai/splash' },

@@ -353,8 +353,11 @@ All views are pure (props in, callbacks out, no business logic):
 - `HardwareTable` - sortable table of hardware details titled "Unsloth Open
   Weight Hosting Sizes"; headers `Model`,
   `Provider`, `Intelligence (<aaVersion>)`, `AA Progress`, `Total Params`, `UD-IQ1_M (GB)`,
-  `UD-Q2_K_XL (GB)`, `UD-Q4_K_XL (GB)`; click headers to toggle asc/desc. Model
-  names link to their HuggingFace model pages. Missing quants render as `*`.
+  `UD-Q2_K_XL (GB)`, `UD-Q4_K_XL (GB)`, `Other format`, `Other size (GB)`;
+  click headers to toggle asc/desc. Model names link to their HuggingFace
+  model pages. Missing quants and optional non-UD artifact fields render as
+  `*`. The chart plots only the three UD columns; other artifact sizes stay
+  in the table so they cannot be mistaken for UD quants.
   The `Intelligence` column is attached by the controller
   (`mergeHardwareIntelligence`) via the normalized `modelMatchKey`
   model-name match, with a unique size-suffix-only prefix fallback (e.g.

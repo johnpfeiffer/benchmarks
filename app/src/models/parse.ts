@@ -201,7 +201,19 @@ function normalizeHardware(raw: RawHardwareEntry, index: number): HardwareEntry 
     throw new InvariantError(`Hardware entry at index ${index} has no url`, index, 'HARDWARE-URL')
   }
 
-  return { model, provider, total_params, iq1_m_gb, q2_k_xl_gb, q4_k_xl_gb, url }
+  return {
+    model,
+    provider,
+    total_params,
+    iq1_m_gb,
+    q2_k_xl_gb,
+    q4_k_xl_gb,
+    ...(typeof raw?.other_format === 'string' && raw.other_format.trim() !== ''
+      ? { other_format: raw.other_format }
+      : {}),
+    ...(typeof raw?.other_size_gb === 'number' ? { other_size_gb: raw.other_size_gb } : {}),
+    url,
+  }
 }
 
 /** Validate embedded HuggingFace hardware entries. */

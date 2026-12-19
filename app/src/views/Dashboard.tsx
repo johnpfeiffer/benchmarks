@@ -236,7 +236,8 @@ export function Dashboard({
           HuggingFace Estimated Hardware
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-          Dynamic quant (UD-IQ1_M, UD-Q2_K_XL, UD-Q4_K_XL) estimated sizes from Unsloth GGUF releases.
+          Dynamic quant (UD-IQ1_M, UD-Q2_K_XL, UD-Q4_K_XL) sizes from Unsloth GGUF releases.
+          The table also lists other published Unsloth artifact formats; the chart remains UD-only.
         </Typography>
         <HardwareChart entries={hardware} source={hardwareSource} />
         <Box sx={{ mt: 3 }}>
