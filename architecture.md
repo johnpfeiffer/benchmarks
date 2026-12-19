@@ -27,6 +27,25 @@ wins.
   context, and inserts rows into the data JSON with the repo's formatting,
   ordering, and dedupe conventions (`news-add`, `ai-add`, `ai-set-released`)
 
+## Maintaining local inference data
+
+[Open-weight research](.agents/skills/research-open-weight-models/SKILL.md)
+covers model artifacts. [Hardware research](.agents/skills/research-ai-hardware/SKILL.md)
+covers physical devices. A local inference comparison can use both.
+
+```mermaid
+flowchart TD
+    Q[What can I run locally?] --> W[Find weights across publishers]
+    Q --> D[Verify device configuration]
+    W --> U[Unsloth dynamic quants and AA Progress]
+    W --> R[Other formats and serving resources]
+    D --> G[GPU specifications]
+    D --> M[Local machine prices and memory]
+    U --> H[Compare file sizes with usable memory]
+    M --> H
+    G --> H
+```
+
 ## Layering (DDD / MVC)
 
 The domain is encapsulated in `app/src/models/`; business logic is kept out of

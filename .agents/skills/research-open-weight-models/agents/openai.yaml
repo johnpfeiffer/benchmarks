@@ -1,0 +1,4 @@
+interface:
+  display_name: "Research Open-Weight Models"
+  short_description: "Find model weights, compare quant sizes and verify AA Progress"
+  default_prompt: "Use $research-open-weight-models to find the original weights and community conversions on Hugging Face, verify the variant and report sizes and gaps."
