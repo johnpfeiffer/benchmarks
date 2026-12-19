@@ -28,18 +28,7 @@ import {
 import { Dashboard, type DataSourceCredit } from './views/Dashboard'
 import { HISTORICAL_SNAPSHOTS } from './views/HistoricalIntelligenceCharts'
 import { expandSelectedEffortVariants, PARETO_SNAPSHOT_DATE, paretoSnapshotFromModels } from './models/pareto'
-import rawIntelligenceData from './data/ai.json'
-// Historical snapshots: the 2026-10-27 backfill of Intelligence Index v4.3.2
-// rows, the 2026-09-04 backfill of v4.2 rows, the 2026-08-11 backfill of
-// v4.1.1 rows, the 2026-02-19 backfill of v4.0.2 rows, and the 2025-12-30
-// backfill of v3.0 rows, each kept in its own file so ai.json stays the
-// curated current ledger.
-import rawHistoricalV502Data from './data/ai-2026-12-16.json'
-import rawHistoricalV432Data from './data/ai-2026-10-27.json'
-import rawHistoricalV42Data from './data/ai-2026-09-04.json'
-import rawHistoricalV411Data from './data/ai-2026-08-11.json'
-import rawHistoricalV402Data from './data/ai-2026-02-19.json'
-import rawHistoricalV30Data from './data/ai-2025-12-30.json'
+import { rawIntelligenceWithHistory } from './data/intelligenceSnapshots'
 import rawNewsData from './data/news.json'
 import rawDecisionData from './data/decision.json'
 // The 2026-11-04 snapshot keeps Decision Index v1.0 so the version selector
@@ -96,23 +85,12 @@ function useBenchmarkState(entries: readonly ModelEntry[], presetIds: ReadonlySe
 function DashboardPage() {
   // Parse + validate once. If the embedded data ever violates INV-001 this
   // throws loudly at module load rather than rendering partial state.
-  // The v5.0.2, v4.3.2, v4.2, v4.1.1, v4.0.2, and v3.0 backfills augment ai.json: one
-  // row per model per version, so the version toggle can show the 2026-12-16,
-  // 2026-10-27, 2026-09-04, 2026-08-11, 2026-02-19, and 2025-12-30 snapshots
-  // alongside the current ones.
-  const allIntelligence = useMemo(
-    () =>
-      parseModelEntries([
-        ...rawIntelligenceData,
-        ...rawHistoricalV502Data,
-        ...rawHistoricalV432Data,
-        ...rawHistoricalV42Data,
-        ...rawHistoricalV411Data,
-        ...rawHistoricalV402Data,
-        ...rawHistoricalV30Data,
-      ]),
-    [],
-  )
+  // rawIntelligenceWithHistory is the shared current+archive list (see
+  // data/intelligenceSnapshots.ts): one row per model per version, so the
+  // version toggle can show the 2026-12-16, 2026-10-27, 2026-09-04,
+  // 2026-08-11, 2026-02-19, and 2025-12-30 snapshots alongside the current
+  // ones.
+  const allIntelligence = useMemo(() => parseModelEntries(rawIntelligenceWithHistory), [])
   // ai.json keeps one row per model per Intelligence Index version; the
   // chart and table show one version at a time (newest first by default).
   const aaVersions = useMemo(() => aaVersionsDesc(allIntelligence), [allIntelligence])

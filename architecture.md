@@ -426,7 +426,10 @@ All views are pure (props in, callbacks out, no business logic):
 
 ### Controller (`App.tsx`)
 
-Parses embedded JSON once (`useMemo`) — `ai.json` concatenated with the
+Parses embedded JSON once (`useMemo`) from the shared
+`data/intelligenceSnapshots.ts` list (also consumed by the acceptance
+suite, so the test mirror cannot drift when an archive lands) — `ai.json`
+concatenated with the
 `ai-2026-12-16.json` v5.0.2, `ai-2026-10-27.json` v4.3.2, `ai-2026-09-04.json` v4.2, `ai-2026-08-11.json` v4.1.1, `ai-2026-02-19.json` v4.0.2, and
 `ai-2025-12-30.json` v3.0 backfills, plus
 validated newest-first news,

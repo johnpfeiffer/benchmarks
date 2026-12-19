@@ -4,6 +4,7 @@
   {"model":"Gemini 4 Neon (xhigh)","intelligence_score":59,"aa_version":"v5.1","cost_usd":7688.96,"provider":"Google","open_weight":false,"color":"#34A853","released":"2026-11-18"},
   {"model":"Gemini 4 Carbon (high)","intelligence_score":55,"aa_version":"v5.1","cost_usd":7869.05,"provider":"Google","open_weight":false,"color":"#34A853","released":"2026-10-28"},
   {"model":"Claude Opus 5.5 (max)","intelligence_score":55,"aa_version":"v5.1","cost_usd":9364.86,"provider":"Anthropic","open_weight":false,"color":"#cc785c","released":"2026-09-22"},
+  {"model":"Gemini Helium (xhigh)","intelligence_score":55,"aa_version":"v5.1","cost_usd":4271.67,"provider":"Google","open_weight":false,"color":"#34A853","released":"2026-12-18"},
   {"model":"GPT-6.2 Sol (max)","unusable":true,"unusable_reason":"silly follow-up questions and instruction drift despite the benchmark score.","intelligence_score":54,"aa_version":"v5.1","cost_usd":1014.39,"provider":"OpenAI","open_weight":false,"color":"#1f1f1f","released":"2026-11-17"},
   {"model":"Claude Sonnet 5.5 (max)","intelligence_score":52,"aa_version":"v5.1","cost_usd":8676.14,"provider":"Anthropic","open_weight":false,"color":"#cc785c","released":"2026-09-28"},
   {"model":"Gemini 4 Hydrogen (xhigh)","intelligence_score":50,"aa_version":"v5.1","cost_usd":3988.17,"provider":"Google","open_weight":false,"color":"#34A853","released":"2026-11-12"},

@@ -91,11 +91,21 @@ Start here when the task is "check for new models":
   progressIndex. Parse the `self.__next_f.push(...)` JSON chunks, filter
   releaseDate to the window since the last refresh, and diff names
   against ai.json — this finds models AA never wrote an article about.
+  If the page stops embedding model records (observed 2026-12-19: no
+  `model_name` in the payload at all), fall back to the articles page
+  below instead of concluding there is nothing new.
   It also surfaces **Decision-model** news indirectly via score movement,
   but Decision rows themselves are applied by `research-decision-index`,
   never by editing decision.json here.
 - **AA articles page** (`https://artificialanalysis.ai/articles`) for
-  launch analyses (also feeds `benchmark-news-lookup` candidates).
+  launch analyses (also feeds `benchmark-news-lookup` candidates) and as
+  the discovery fallback when the Progress payload has no embedded model
+  records. Article bodies link the exact `/models/...` slug — headline
+  names often differ (Mistral 5 Flash → `mistral-5-0-flash`), so take the
+  slug from the link, not the title. Article scores are usually the top
+  effort variant ((max)/(xhigh)); the base slug may return a lower-effort
+  score (Mistral 5 Flash: article 40 max, base slug 37), so verify which
+  effort the ledger tracks before proposing a number.
 - Verify EVERY candidate with `aa-model <slug> --json` before proposing:
   measured vX.Y aggregate, provider, open_weights, released, precise cost.
   No page or null aggregate = not a candidate (e.g. GLM-5.4 had no page
