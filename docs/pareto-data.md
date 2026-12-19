@@ -14,7 +14,17 @@ Manual model toggles, Open Weights, and provider filters therefore update the
 points and recalculate the frontier. `ai.json` keeps one block of rows per
 index version (`aa_version`), and `PARETO_SNAPSHOT_AA_VERSION` pins the initial
 block. The derivation sets `sample: false`; selected rows without a verified
-cost are simply not plotted.
+cost are simply not plotted. Open Weights and provider buttons supply the preset
+selection; explicit per-row includes/excludes override that preset and survive
+later preset changes until the index version changes.
+
+**Show all effort levels** (off by default) calls
+`expandSelectedEffortVariants` before deriving the snapshot. For every selected
+model it adds siblings whose normalized model family, provider, and `aa_version`
+match, even when a sibling was manually excluded from Intelligence. Every
+variant keeps its own score and `cost_usd`; uncosted siblings remain unplotted.
+The expansion affects Pareto only and never changes the Intelligence selection.
+Turning the toggle off returns Pareto to the selected rows.
 
 `PARETO_SNAPSHOT_AA_VERSION`, `PARETO_SNAPSHOT_VERSION`, and
 `PARETO_SNAPSHOT_DATE` (same file) label the snapshot. Bump them whenever
@@ -59,9 +69,9 @@ Validation rules (`parseParetoDataset`):
 
 Pasted data is validated before it replaces the chart, lives only in the
 browser session (it stays shown across index-version and model-selection
-changes), and is cleared on refresh. "Reload published data" restores the
-current version and selection's snapshot derived from the costed
-`ai.json`/backfill rows.
+changes, and effort-toggle changes), and is cleared on refresh. "Reload
+published data" restores the current version, selection, and effort mode's
+snapshot derived from the costed `ai.json`/backfill rows.
 
 ## Refreshing the real data
 

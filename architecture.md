@@ -57,7 +57,7 @@ flowchart TD
     Dashboard --> Pareto["ParetoFrontierSection<br/>(collapsed by default)"]
     AA["Artificial Analysis<br/>/models page"] -->|"one model per request"| Benchtool["benchtool aa-model<br/>text or JSON"]
     Benchtool -->|"score + precise total cost, same index version"| AIJSON
-    App -->|"selected version + selected Intelligence rows"| ParetoMath["models/pareto<br/>(paretoSnapshotFromModels,<br/>frontier and target predicates)"]
+    App -->|"selected rows + optional same-version effort siblings"| ParetoMath["models/pareto<br/>(expandSelectedEffortVariants,<br/>paretoSnapshotFromModels, frontier)"]
     ParetoMath -->|"published snapshot for the selected version + models (sample:false)"| Dashboard
     Pareto --> ParetoController["controllers/useParetoDataset<br/>(pasted preview overrides published until reload)"]
     ParetoController -->|"parseParetoDataset; INV-001"| ParetoData["Validated pasted snapshot"]
@@ -86,7 +86,7 @@ flowchart TD
 | `merge.ts` | `mergeHardwareIntelligence`, `mergeHardwareProgress`, `modelMatchKey`; attaches each hardware row's intelligence score and AA Progress value via a normalized model-name match. `modelMatchKey` ignores parenthetical effort suffixes and "preview". The only prefix fallback is a unique match differing solely by parameter-size tokens ("550B", "2.4T", "A55B") — version or variant words ("Kimi K3" vs "Kimi K3.1 Pro", "GLM-5.3 Flash" vs "GLM-5.3") are different models and never inherit each other's values. Intelligence callers pass the newest version's block only (see `App.tsx`), since a hardware row carries a single score; Progress is a separate IRT-linked cross-version metric and is never merged into `intelligence_score` |
 | `version.ts` | `compareAAVersions`, `aaVersionsDesc`, `filterByAAVersion`; numeric newest-first ordering of the `aa_version` tags present in a row set, and the per-version row slice the dashboard renders |
 | `sort.ts` | `sortModels`, `nextSortState`, `DEFAULT_SORT` (score desc) |
-| `filter.ts` | `openWeightIds`, `presetSelectionIds`; the id sets behind the "Open Weights" and provider presets (the union of the chosen providers' rows, intersected with the open-weight rows when that preset is on). `providerColorMap` maps each provider to its chart bar color (first row with a color wins) for the provider buttons' outlines |
+| `filter.ts` | `openWeightIds`, `presetSelectionIds`, `applySelectionOverrides`, `nextSelectionOverrides`; composable Open Weights/provider presets plus persistent explicit per-row includes/excludes. `providerColorMap` maps each provider to its chart bar color (first row with a color wins) for the provider buttons' outlines |
 | `decision.ts` | `decisionCompanies`, `DecisionCompany`; the company → models grouping behind the Decision Models Details legend |
 | `index.ts` | Public re-exports |
 
@@ -239,7 +239,10 @@ All views are pure (props in, callbacks out, no business logic):
   horizontally on narrow
   viewports. Model names are buttons; clicking toggles the
   model's inclusion in the chart while the row remains visible when
-  deselected, with a gray background and faded text. An "Open Weights" toggle
+  deselected, with a gray background, faded text, and an eye-off icon; selected
+  rows carry an eye icon. These choices are explicit overrides to the preset,
+  shown as `+ Model`/`− Model` chips in the filter area and preserved when
+  major filters later change. An "Open Weights" toggle
   sits immediately to the right of the title in the accordion summary,
   followed by one toggle button per provider present in the shown version
   (alphabetical, grouped as "Provider filter"); clicking them does not toggle
@@ -284,9 +287,14 @@ All views are pure (props in, callbacks out, no business logic):
   data (`sample: false`) and stays single-version: each point pairs the score
   and cost read from the same AA model page under that index version. A
   selection with no costed rows shows a notice instead of a chart (the real
-  data's per-version cost coverage is pinned in `data.test.ts`). Pasted data
-  overrides the published snapshot for the browser session, including across
-  version and selection changes, until "Reload published data" restores the
+  data's per-version cost coverage is pinned in `data.test.ts`). "Show all
+  effort levels" (off by default) first calls
+  `expandSelectedEffortVariants(chartEntries, activeVersionEntries)`, adding
+  every sibling with the same normalized model family, provider, and index
+  version. Each sibling supplies its own score/cost, uncosted rows remain
+  unplotted, and Intelligence selection is unchanged. Pasted data overrides
+  the published snapshot for the browser session, including across version,
+  selection, and effort-toggle changes, until "Reload published data" restores the
   current version and models' snapshot. `models/pareto.ts` validates pasted
   imports (provider
   INV-001, unique model variants, positive finite cost, intelligence 0–100,
@@ -434,14 +442,14 @@ filtered out of the chart while their rows stay visible in the table. A
 version switch resets the selection to exactly the shown version's models and
 clears the "Open Weights" and provider preset flags, so the table and chart
 always reflect
-the chosen snapshot with no leftover state from another version. The presets
-are one composed selection —
-`replaceSelection(presetSelectionIds(entries, providerFilters, openWeightsOnly))` — so the
-table graying/fading and the chart follow the selection. The Pareto
-Frontier's published snapshot is derived from those same selected chart rows
-(`paretoSnapshotFromModels(table.chartEntries, aaVersion, capture date)`), so
-both charts and the recalculated frontier track version changes, manual model
-toggles, and composed presets. Mounted at the router index route
+the chosen snapshot with no leftover state from another version. Within one
+version, `presetSelectionIds(entries, providerFilters, openWeightsOnly)`
+supplies the base set and `applySelectionOverrides` layers explicit row
+choices over it, so filter changes never discard manual intent. The table
+graying/fading and both charts follow that effective selection. Pareto optionally
+expands those rows to same-version effort siblings before calling
+`paretoSnapshotFromModels`, without feeding the expansion back into
+Intelligence. Mounted at the router index route
 (react-router retained).
 
 ## Invariants
@@ -474,8 +482,10 @@ journey
     See release dates beside model names: 4: User
     Click a header to sort: 5: User
     Toggle asc/desc: 5: User
-    Click model button to remove from both charts: 5: User
+    Click eye/eye-off model button to hide/show in both charts: 5: User
+    Review manual +/− filter chips after changing presets: 4: User
     Toggle "Open Weights" to restrict both charts to open models: 5: User
+    Show every effort variant's own score/cost in Pareto: 5: User
   section Maintain Pareto snapshot
     Extract each model's score, precise total cost, and index version: 5: Maintainer
     Review cost provenance and precision: 5: Maintainer

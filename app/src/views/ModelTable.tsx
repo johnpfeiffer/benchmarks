@@ -1,4 +1,6 @@
 import { useMemo } from 'react'
+import VisibilityIcon from '@mui/icons-material/Visibility'
+import VisibilityOffIcon from '@mui/icons-material/VisibilityOff'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import {
   Accordion,
@@ -6,6 +8,7 @@ import {
   AccordionSummary,
   Box,
   Button,
+  Chip,
   Table,
   TableBody,
   TableCell,
@@ -19,7 +22,7 @@ import {
 } from '@mui/material'
 import { providerColorMap } from '../models'
 import type { SortField, SortState } from '../models'
-import type { ModelEntry } from '../models'
+import type { ModelEntry, SelectionOverrides } from '../models'
 
 interface ModelTableProps {
   /** Entries already sorted by the controller. */
@@ -34,6 +37,7 @@ interface ModelTableProps {
   /** Called when a header is clicked; the controller decides the next state. */
   onSortChange: (field: SortField) => void
   selectedIds: ReadonlySet<string>
+  selectionOverrides: SelectionOverrides
   onToggleEntry: (id: string) => void
   title: string
   openWeightsOnly: boolean
@@ -81,8 +85,9 @@ const formatCost = (value: number) =>
  * Each provider button's outline carries the provider's chart bar color, so
  * the buttons double as the color key for the bar chart above.
  */
-export function ModelTable({ entries, aaVersions, aaVersion, onAAVersionChange, sort, onSortChange, selectedIds, onToggleEntry, title, openWeightsOnly, onToggleOpenWeights, providers, providerFilters, onToggleProvider }: ModelTableProps) {
+export function ModelTable({ entries, aaVersions, aaVersion, onAAVersionChange, sort, onSortChange, selectedIds, selectionOverrides, onToggleEntry, title, openWeightsOnly, onToggleOpenWeights, providers, providerFilters, onToggleProvider }: ModelTableProps) {
   const providerColors = useMemo(() => providerColorMap(entries), [entries])
+  const overrideEntries = entries.filter((entry) => selectionOverrides.has(entry.id))
   return (
     <Box>
       <Accordion disableGutters variant="outlined">
@@ -144,6 +149,31 @@ export function ModelTable({ entries, aaVersions, aaVersion, onAAVersionChange, 
                 ))}
               </Box>
             )}
+            {overrideEntries.length > 0 && (
+              <Box
+                role="group"
+                aria-label="Manual chart selection overrides"
+                onClick={(event) => event.stopPropagation()}
+                sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flexWrap: 'wrap' }}
+              >
+                <Typography variant="caption" color="text.secondary">Manual:</Typography>
+                {overrideEntries.map((entry) => {
+                  const included = selectionOverrides.get(entry.id) === true
+                  return (
+                    <Chip
+                      key={entry.id}
+                      size="small"
+                      variant="outlined"
+                      color={included ? 'success' : 'default'}
+                      label={`${included ? '+' : '−'} ${entry.model}`}
+                      title={included
+                        ? 'Manually included; preset filters will not hide this model.'
+                        : 'Manually excluded; preset filters will not show this model.'}
+                    />
+                  )
+                })}
+              </Box>
+            )}
           </Box>
         </AccordionSummary>
         <AccordionDetails id="details-content" sx={{ p: 0 }}>
@@ -170,6 +200,9 @@ export function ModelTable({ entries, aaVersions, aaVersion, onAAVersionChange, 
               <TableBody>
                 {entries.map((entry) => {
                   const isSelected = selectedIds.has(entry.id)
+                  const visibilityTitle = isSelected
+                    ? 'Visible in Intelligence and Pareto charts. Click to hide this model.'
+                    : 'Hidden from Intelligence and Pareto charts. Click to show this model.'
                   return (
                     <TableRow
                       key={entry.id}
@@ -201,6 +234,9 @@ export function ModelTable({ entries, aaVersions, aaVersion, onAAVersionChange, 
                               variant={isSelected ? 'text' : 'contained'}
                               color={isSelected ? 'primary' : 'inherit'}
                               aria-pressed={isSelected}
+                              startIcon={isSelected
+                                ? <VisibilityIcon fontSize="small" />
+                                : <VisibilityOffIcon fontSize="small" />}
                               onClick={() => onToggleEntry(entry.id)}
                               sx={{
                                 justifyContent: 'flex-start',
@@ -214,7 +250,10 @@ export function ModelTable({ entries, aaVersions, aaVersion, onAAVersionChange, 
                               // Maintainer's unusable flag: strike the name
                               // (inline style, so tests can assert the DOM).
                               style={{ textDecoration: entry.unusable ? 'line-through' : undefined }}
-                              title={entry.unusable ? unusableTitle(entry.unusable_reason) : undefined}
+                              title={[
+                                visibilityTitle,
+                                entry.unusable ? unusableTitle(entry.unusable_reason) : '',
+                              ].filter(Boolean).join(' ')}
                             >
                               {entry.model}
                             </Button>

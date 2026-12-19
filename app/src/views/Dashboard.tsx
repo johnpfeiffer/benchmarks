@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Box, Container, Link, Typography } from '@mui/material'
-import type { DecisionEntry, GpuEntry, HardwareEntry, MachineEntry, ModelEntry, NewsEntry, SortField, SortState } from '../models'
+import type { DecisionEntry, GpuEntry, HardwareEntry, MachineEntry, ModelEntry, NewsEntry, SelectionOverrides, SortField, SortState } from '../models'
 import type { ParetoDataset } from '../models/pareto'
 import { IntelligenceBarChart } from './IntelligenceBarChart'
 import { ModelTable } from './ModelTable'
@@ -38,8 +38,11 @@ interface DashboardProps {
   onAAVersionChange: (version: string) => void
   /** Published Pareto snapshot derived from the selected version's costed rows. */
   paretoDataset: ParetoDataset
+  showAllEffortLevels: boolean
+  onShowAllEffortLevelsChange: (show: boolean) => void
   sort: SortState
   selectedIds: ReadonlySet<string>
+  selectionOverrides: SelectionOverrides
   onSortChange: (field: SortField) => void
   onToggleEntry: (id: string) => void
   openWeightsOnly: boolean
@@ -86,8 +89,11 @@ export function Dashboard({
   aaVersion,
   onAAVersionChange,
   paretoDataset,
+  showAllEffortLevels,
+  onShowAllEffortLevelsChange,
   sort,
   selectedIds,
+  selectionOverrides,
   onSortChange,
   onToggleEntry,
   openWeightsOnly,
@@ -198,6 +204,7 @@ export function Dashboard({
           sort={sort}
           onSortChange={onSortChange}
           selectedIds={selectedIds}
+          selectionOverrides={selectionOverrides}
           onToggleEntry={onToggleEntry}
           title="Model Details"
           openWeightsOnly={openWeightsOnly}
@@ -213,7 +220,11 @@ export function Dashboard({
       </Box>
 
       <Box sx={{ mb: 4 }}>
-        <ParetoFrontierSection publishedDataset={paretoDataset} />
+        <ParetoFrontierSection
+          publishedDataset={paretoDataset}
+          showAllEffortLevels={showAllEffortLevels}
+          onShowAllEffortLevelsChange={onShowAllEffortLevelsChange}
+        />
       </Box>
 
       <Box sx={{ mb: 5 }}>

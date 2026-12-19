@@ -5,9 +5,9 @@ import { ThemeProvider, CssBaseline } from '@mui/material'
 import { theme } from '../../theme'
 import { Dashboard } from '../Dashboard'
 import { HISTORICAL_SNAPSHOTS } from '../HistoricalIntelligenceCharts'
-import { PARETO_SNAPSHOT_DATE, paretoSnapshotFromModels } from '../../models/pareto'
+import { expandSelectedEffortVariants, PARETO_SNAPSHOT_DATE, paretoSnapshotFromModels } from '../../models/pareto'
 import { pinChartCanvas } from '../../test/pinChartCanvas'
-import { sortModels, nextSortState, presetSelectionIds, aaVersionsDesc, DEFAULT_SORT, type DecisionEntry, type ModelEntry, type HardwareEntry, type GpuEntry, type MachineEntry, type SortField, type SortState } from '../../models'
+import { applySelectionOverrides, nextSelectionOverrides, sortModels, nextSortState, presetSelectionIds, aaVersionsDesc, DEFAULT_SORT, type DecisionEntry, type ModelEntry, type HardwareEntry, type GpuEntry, type MachineEntry, type SortField, type SortState, type SelectionOverrides } from '../../models'
 
 // Decision Index fixture: small, sorted desc as the parser delivers.
 const decisionEntries: DecisionEntry[] = [
@@ -61,49 +61,45 @@ function DashboardController({ initialSort = DEFAULT_SORT, allEntries = entries,
   const [decisionVersion, setDecisionVersion] = useState(decisionVersions[0])
   const decisionShown = decisionFixture.filter((entry) => entry.aa_version === decisionVersion)
   const visible = allEntries.filter((entry) => entry.aa_version === aaVersion)
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set(allEntries.map((entry) => entry.id)))
   const [openWeightsOnly, setOpenWeightsOnly] = useState(false)
+  const [providerFilters, setProviderFilters] = useState<ReadonlySet<string>>(new Set())
+  const presetIds = presetSelectionIds(visible, providerFilters, openWeightsOnly)
+  const [selectionOverrides, setSelectionOverrides] = useState<SelectionOverrides>(new Map())
+  const selectedIds = applySelectionOverrides(presetIds, selectionOverrides)
   const sorted = sortModels(visible, sort)
   const chartEntries = sorted.filter((entry) => selectedIds.has(entry.id))
   const handleSortChange = (field: SortField) => setSort((cur) => nextSortState(cur, field))
   const handleToggleEntry = (id: string) => {
-    setSelectedIds((current) => {
-      const next = new Set(current)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
-      return next
-    })
+    setSelectionOverrides((current) => nextSelectionOverrides(presetIds, current, id))
   }
-  // Mirror App.tsx: Open Weights and the provider buttons are composable
-  // selection presets (provider union, narrowed by Open Weights).
-  const [providerFilters, setProviderFilters] = useState<ReadonlySet<string>>(new Set())
+  // Mirror App.tsx: major filters replace only the preset, never the explicit
+  // per-row overrides layered over it.
   const providers = [...new Set(visible.map((entry) => entry.provider))].sort()
-  const handleToggleOpenWeights = () => {
-    const next = !openWeightsOnly
-    setOpenWeightsOnly(next)
-    setSelectedIds(presetSelectionIds(visible, providerFilters, next))
-  }
+  const handleToggleOpenWeights = () => setOpenWeightsOnly((current) => !current)
   const handleToggleProvider = (provider: string) => {
     setProviderFilters((current) => {
       const next = new Set(current)
       if (next.has(provider)) next.delete(provider)
       else next.add(provider)
-      setSelectedIds(presetSelectionIds(visible, next, openWeightsOnly))
       return next
     })
   }
-  // Mirror App.tsx: a version switch resets the selection to the shown
-  // version's models and clears the Open Weights and provider presets.
+  // Mirror App.tsx: a version switch resets overrides and clears the Open
+  // Weights and provider presets, selecting the shown version's full set.
   const handleAAVersionChange = (version: string) => {
     setAaVersion(version)
     setOpenWeightsOnly(false)
     setProviderFilters(new Set())
-    setSelectedIds(new Set(allEntries.filter((entry) => entry.aa_version === version).map((entry) => entry.id)))
+    setSelectionOverrides(new Map())
   }
-  // Mirror App.tsx: the Pareto published snapshot derives from the selected
-  // models' costed rows, dated by the selected version's chart capture.
+  // Mirror App.tsx: Pareto derives from selected costed rows and can expand
+  // their families to effort siblings without changing table selection.
+  const [showAllEffortLevels, setShowAllEffortLevels] = useState(false)
+  const paretoEntries = showAllEffortLevels
+    ? expandSelectedEffortVariants(chartEntries, visible)
+    : chartEntries
   const paretoDataset = paretoSnapshotFromModels(
-    chartEntries,
+    paretoEntries,
     aaVersion,
     HISTORICAL_SNAPSHOTS.find((snapshot) => snapshot.version === aaVersion)?.captured ?? PARETO_SNAPSHOT_DATE,
   )
@@ -120,8 +116,11 @@ function DashboardController({ initialSort = DEFAULT_SORT, allEntries = entries,
       aaVersion={aaVersion}
       onAAVersionChange={handleAAVersionChange}
       paretoDataset={paretoDataset}
+      showAllEffortLevels={showAllEffortLevels}
+      onShowAllEffortLevelsChange={setShowAllEffortLevels}
       sort={sort}
       selectedIds={selectedIds}
+      selectionOverrides={selectionOverrides}
       onSortChange={handleSortChange}
       onToggleEntry={handleToggleEntry}
       openWeightsOnly={openWeightsOnly}

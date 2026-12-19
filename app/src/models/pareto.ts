@@ -1,3 +1,4 @@
+import { modelMatchKey } from './merge'
 import type { ModelEntry } from './types'
 
 export interface ParetoPoint {
@@ -33,6 +34,28 @@ export interface ParetoDataset {
 export const PARETO_SNAPSHOT_AA_VERSION = 'v5.0.2'
 export const PARETO_SNAPSHOT_VERSION = `Artificial Analysis Intelligence Index ${PARETO_SNAPSHOT_AA_VERSION}`
 export const PARETO_SNAPSHOT_DATE = '2026-11-27'
+
+function effortFamilyKey(entry: ModelEntry): string {
+  return `${entry.aa_version}\0${entry.provider.toLowerCase()}\0${modelMatchKey(entry.model)}`
+}
+
+/**
+ * Expand selected rows to every effort variant of the same model family.
+ * Provider and index version are part of the family key so similarly named
+ * models and historical snapshots never leak into the comparison. Selected
+ * rows are kept first and matching siblings are appended without duplicates.
+ */
+export function expandSelectedEffortVariants(
+  selected: readonly ModelEntry[],
+  all: readonly ModelEntry[],
+): ModelEntry[] {
+  const families = new Set(selected.map(effortFamilyKey))
+  const selectedIds = new Set(selected.map((entry) => entry.id))
+  return [
+    ...selected,
+    ...all.filter((entry) => !selectedIds.has(entry.id) && families.has(effortFamilyKey(entry))),
+  ]
+}
 
 /**
  * Build the published snapshot for one index version from the rows carrying

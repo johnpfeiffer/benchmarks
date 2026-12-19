@@ -34,6 +34,11 @@ published total is `null`. It does not scrape the multi-model comparison chart.
 The methodology revisions never erase the previous snapshot. The Model Details section sits directly below the chart,
 and the version toggle in its summary swaps both the chart and the table between versions.
 Switching versions resets the table/chart selection to the shown snapshot's models.
+Within a version, **Open Weights** and provider buttons define the preset selection.
+The eye/eye-off model-name buttons add explicit row overrides, listed as `+ Model`
+and `− Model` chips in the filter area. Later preset changes preserve those
+manual includes and excludes in both Intelligence and Pareto; switching versions
+clears them.
 
 The v4.3.2, v4.2, v4.1.1, v4.0.2, and v3.0 snapshots live in
 `app/src/data/ai-2026-10-27.json`, `app/src/data/ai-2026-09-04.json`, `app/src/data/ai-2026-08-11.json`, `app/src/data/ai-2026-02-19.json`, and `app/src/data/ai-2025-12-30.json`, which the app concatenates with `ai.json`.
@@ -79,16 +84,22 @@ active version, keeping only rows carrying a `cost_usd` field. It therefore
 shows real measured data from a single Artificial Analysis Intelligence Index
 version (currently v5.0.2). Manual model toggles, **Open Weights**, and provider
 filters update both charts and recalculate the Pareto frontier within the
-selection. `app/src/data/pareto.json` keeps a fictional, clearly labeled sample
-purely as the paste-format example behind the section's download link. The full
-format and the refresh procedure are documented in
+selection. **Show all effort levels** additionally plots every effort variant of
+the selected model families within that same provider and index version. Each
+variant uses its own score and total cost, variants without a cost stay
+unplotted, and this Pareto-only expansion does not change Intelligence row
+selection. The toggle is off by default.
+
+`app/src/data/pareto.json` keeps a fictional, clearly labeled sample purely as
+the paste-format example behind the section's download link. The full format and
+the refresh procedure are documented in
 [docs/pareto-data.md](docs/pareto-data.md).
 
 - For a temporary preview, expand **Load chart data**, paste the snapshot JSON,
   and click **Apply JSON**. Data stays in page memory and is cleared on refresh.
   **Reload published data** restores the snapshot for the current version and
-  Intelligence selection. Until then, the pasted preview overrides selection
-  changes.
+  Intelligence selection and effort mode. Until then, the pasted preview
+  overrides selection and effort-toggle changes.
 - For a persistent update, refresh the `cost_usd` values in `ai.json`
   (`benchtool aa-model <slug> --json` extracts them) and deploy normally.
 
