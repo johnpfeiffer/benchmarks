@@ -42,7 +42,7 @@ Use [machines.json](../../../app/src/data/machines.json) for complete systems
 someone would buy for local inference. Skip datacenter-only rigs.
 
 ```json
-{"machine":"NVIDIA DGX Spark","chip":"NVIDIA GB10 Grace Blackwell","vram_gb":128,"memory_bandwidth_gbs":273,"price_usd":4699,"url":"https://www.nvidia.com/en-us/products/workstations/dgx-spark/"}
+{"machine":"NVIDIA DGX Spark Founders Edition (128GB/4TB)","chip":"NVIDIA GB10 Grace Blackwell","vram_gb":128,"memory_bandwidth_gbs":273,"price_usd":6950,"url":"https://marketplace.nvidia.com/en-us/enterprise/personal-ai-supercomputers/dgx-spark/"}
 ```
 
 - Name the exact machine, chip, year where available and configuration.
@@ -57,6 +57,29 @@ someone would buy for local inference. Skip datacenter-only rigs.
 - Link the priced configuration directly. Prefer vendor specifications and
   independent configuration pricing coverage. Dedupe all sources in
   `machineSources` in App.tsx.
+
+### Price history
+
+Use optional `price_history` points shaped as
+`{ "date": "YYYY-MM", "price_usd", "note"?, "url"? }` only for published
+changes.
+
+- Include at least two strictly chronological points. The final price must
+  equal the row's current `price_usd`. The table derives increase/decrease
+  icons and a hover/focus tooltip from these points; rows without history stay
+  plain.
+- Keep memory, storage, chip tier, condition, and seller scope explicit. Do
+  not compare a base model with a high-memory configuration. Cross-generation
+  comparisons are allowed only when the note names both generations and the
+  comparable configuration, including any base/upgrade calculation.
+- Distinguish direct-new prices, OEM starting prices, and reseller or open-box
+  prices. For example, Dell's row uses its new 128GB/2TB price ($8,111), not a
+  $5,949.99 open-box reseller offer; the 64GB DGX Spark is labeled as an OEM
+  starting price ($4,999), not Founders Edition MSRP.
+- Use a primary current listing for the row URL and a per-point source for
+  historical prices. If bandwidth is not stated but bus width and transfer
+  rate are known, show the calculation in the PR. Gorgon Halo's 273 GB/s is
+  `8,533 MT/s × 256 bit ÷ 8 ÷ 1,000 = 273.056 GB/s`, rounded to an integer.
 
 ## Verify updates
 

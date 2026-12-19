@@ -1,4 +1,4 @@
-import type { DecisionEntry, GpuEntry, HardwareEntry, MachineEntry, ModelEntry, NewsEntry, ProgressEntry, RawDecisionEntry, RawGpuEntry, RawHardwareEntry, RawMachineEntry, RawModelEntry, RawNewsEntry, RawProgressEntry } from './types'
+import type { DecisionEntry, GpuEntry, HardwareEntry, MachineEntry, MachinePricePoint, ModelEntry, NewsEntry, ProgressEntry, RawDecisionEntry, RawGpuEntry, RawHardwareEntry, RawMachineEntry, RawModelEntry, RawNewsEntry, RawProgressEntry } from './types'
 
 /**
  * Error raised when raw data violates a kernel invariant.
@@ -268,6 +268,47 @@ export function parseGpuEntries(raw: readonly RawGpuEntry[]): GpuEntry[] {
   return raw.map((entry, index) => normalizeGpu(entry, index))
 }
 
+function normalizePriceHistory(
+  raw: RawMachineEntry['price_history'],
+  currentPrice: number | null,
+  index: number,
+  machine: string,
+): MachinePricePoint[] | undefined {
+  if (raw === undefined) return undefined
+  const invalid = () => new InvariantError(
+    `Machine entry at index ${index} ("${machine}") has invalid price_history`,
+    index,
+    'MACHINE-PRICE-HISTORY',
+  )
+  if (!Array.isArray(raw) || raw.length < 2) throw invalid()
+
+  let previousDate = ''
+  const history = raw.map((point) => {
+    if (
+      !point ||
+      typeof point.date !== 'string' ||
+      !/^\d{4}-(0[1-9]|1[0-2])$/.test(point.date) ||
+      point.date <= previousDate ||
+      typeof point.price_usd !== 'number' ||
+      !Number.isFinite(point.price_usd) ||
+      point.price_usd <= 0 ||
+      (point.note !== undefined && (typeof point.note !== 'string' || point.note.trim() === '')) ||
+      (point.url !== undefined && (typeof point.url !== 'string' || point.url.trim() === ''))
+    ) {
+      throw invalid()
+    }
+    previousDate = point.date
+    return {
+      date: point.date,
+      price_usd: point.price_usd,
+      ...(point.note !== undefined ? { note: point.note } : {}),
+      ...(point.url !== undefined ? { url: point.url } : {}),
+    }
+  })
+  if (currentPrice === null || history[history.length - 1].price_usd !== currentPrice) throw invalid()
+  return history
+}
+
 function normalizeMachine(raw: RawMachineEntry, index: number): MachineEntry {
   const machine = raw?.machine
   if (typeof machine !== 'string' || machine.trim() === '') {
@@ -287,8 +328,9 @@ function normalizeMachine(raw: RawMachineEntry, index: number): MachineEntry {
   }
   const memory_bandwidth_gbs = typeof raw?.memory_bandwidth_gbs === 'number' ? raw.memory_bandwidth_gbs : null
   const price_usd = typeof raw?.price_usd === 'number' ? raw.price_usd : null
+  const price_history = normalizePriceHistory(raw?.price_history, price_usd, index, machine)
 
-  return { machine, chip, vram_gb, memory_bandwidth_gbs, price_usd, url }
+  return { machine, chip, vram_gb, memory_bandwidth_gbs, price_usd, ...(price_history ? { price_history } : {}), url }
 }
 
 /** Validate embedded local-AI machine entries. */

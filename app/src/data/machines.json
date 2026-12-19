@@ -5,7 +5,35 @@
     "vram_gb": 256,
     "memory_bandwidth_gbs": 1200,
     "price_usd": 9499,
+    "price_history": [
+      {
+        "date": "2025-03",
+        "price_usd": 5599,
+        "note": "M3 Ultra launch, 256GB/1TB ($3,999 + $1,600 memory)",
+        "url": "https://appleinsider.com/articles/25/04/01/2025-mac-studio-review-one-clear-purchase-choice-for-most-buyers"
+      },
+      {
+        "date": "2026-03",
+        "price_usd": 5999,
+        "note": "M3 Ultra, 256GB/1TB ($3,999 + $2,000 memory)",
+        "url": "https://www.tomshardware.com/tech-industry/apple-pulls-512-mac-studio-upgrade-option"
+      },
+      {
+        "date": "2026-08",
+        "price_usd": 9499,
+        "note": "M5 Ultra, 256GB/1TB ($5,499 + $4,000 memory)",
+        "url": "https://daringfireball.net/2026/08/configurations_and_pricing_for_new_mac_minis_and_mac_studios"
+      }
+    ],
     "url": "https://daringfireball.net/2026/08/configurations_and_pricing_for_new_mac_minis_and_mac_studios"
+  },
+  {
+    "machine": "AMD Ryzen AI Halo Developer Platform (Gorgon Halo, 192GB/2TB)",
+    "chip": "AMD Ryzen AI Max+ PRO 495",
+    "vram_gb": 192,
+    "memory_bandwidth_gbs": 273,
+    "price_usd": 7299.99,
+    "url": "https://www.microcenter.com/product/717068/amd-ryzen-ai-halo-developer-platform-with-ryzen-ai-max-pro-495-processor-linux-os"
   },
   {
     "machine": "Mac Studio (M5 Max, 2026)",
@@ -13,15 +41,57 @@
     "vram_gb": 128,
     "memory_bandwidth_gbs": 614,
     "price_usd": 5099,
+    "price_history": [
+      {
+        "date": "2025-03",
+        "price_usd": 3499,
+        "note": "M4 Max launch, 128GB/512GB ($1,999 + $500 chip + $1,000 memory)",
+        "url": "https://appleinsider.com/articles/26/08/26/m5-max-mac-studio-vs-m4-max-mac-studio-faster-more-expensive"
+      },
+      {
+        "date": "2026-08",
+        "price_usd": 5099,
+        "note": "M5 Max, 128GB/512GB ($3,099 chip + $2,000 memory)",
+        "url": "https://daringfireball.net/2026/08/configurations_and_pricing_for_new_mac_minis_and_mac_studios"
+      }
+    ],
     "url": "https://daringfireball.net/2026/08/configurations_and_pricing_for_new_mac_minis_and_mac_studios"
   },
   {
-    "machine": "NVIDIA DGX Spark",
+    "machine": "NVIDIA DGX Spark Founders Edition (128GB/4TB)",
     "chip": "NVIDIA GB10 Grace Blackwell",
     "vram_gb": 128,
     "memory_bandwidth_gbs": 273,
-    "price_usd": 4699,
-    "url": "https://www.nvidia.com/en-us/products/workstations/dgx-spark/"
+    "price_usd": 6950,
+    "price_history": [
+      {
+        "date": "2025-10",
+        "price_usd": 3999,
+        "note": "Founders Edition launch MSRP, 128GB/4TB",
+        "url": "https://nvidianews.nvidia.com/news/nvidia-dgx-spark-arrives-for-worlds-ai-developers"
+      },
+      {
+        "date": "2026-02",
+        "price_usd": 4699,
+        "note": "Founders Edition MSRP, unchanged 128GB/4TB hardware",
+        "url": "https://forums.developer.nvidia.com/t/2-23-2026-price-change-announcement/361713"
+      },
+      {
+        "date": "2026-10",
+        "price_usd": 6950,
+        "note": "Current Founders Edition MSRP, 128GB/4TB",
+        "url": "https://marketplace.nvidia.com/en-us/enterprise/personal-ai-supercomputers/dgx-spark/"
+      }
+    ],
+    "url": "https://marketplace.nvidia.com/en-us/enterprise/personal-ai-supercomputers/dgx-spark/"
+  },
+  {
+    "machine": "Dell Pro Precision with GB10 (FCM1253, 128GB/2TB)",
+    "chip": "NVIDIA GB10 Grace Blackwell",
+    "vram_gb": 128,
+    "memory_bandwidth_gbs": 273,
+    "price_usd": 8111,
+    "url": "https://www.dell.com/en-us/shop/desktop-computers/spd/dellpromaxwithgb10fcm1253"
   },
   {
     "machine": "Framework Desktop (DIY Edition)",
@@ -32,11 +102,33 @@
     "url": "https://frame.work/products/desktop-diy-amd-aimax300/configuration/new"
   },
   {
+    "machine": "NVIDIA DGX Spark 64GB (OEM starting price)",
+    "chip": "NVIDIA GB10 Grace Blackwell",
+    "vram_gb": 64,
+    "memory_bandwidth_gbs": 273,
+    "price_usd": 4999,
+    "url": "https://blogs.nvidia.com/blog/local-ai-dgx-spark-64gb-sync/"
+  },
+  {
     "machine": "Mac mini (M5 Pro, 2026)",
     "chip": "Apple M5 Pro",
     "vram_gb": 64,
     "memory_bandwidth_gbs": 307,
     "price_usd": 2699,
+    "price_history": [
+      {
+        "date": "2024-11",
+        "price_usd": 2199,
+        "note": "M4 Pro launch, 64GB/512GB ($1,399 + $800 memory)",
+        "url": "https://www.pcmag.com/reviews/apple-mac-mini-2024-m4-pro"
+      },
+      {
+        "date": "2026-08",
+        "price_usd": 2699,
+        "note": "M5 Pro, 64GB/512GB ($1,699 + $1,000 memory)",
+        "url": "https://daringfireball.net/2026/08/configurations_and_pricing_for_new_mac_minis_and_mac_studios"
+      }
+    ],
     "url": "https://daringfireball.net/2026/08/configurations_and_pricing_for_new_mac_minis_and_mac_studios"
   },
   {
@@ -45,6 +137,20 @@
     "vram_gb": 32,
     "memory_bandwidth_gbs": 170,
     "price_usd": 1299,
+    "price_history": [
+      {
+        "date": "2024-11",
+        "price_usd": 999,
+        "note": "M4 launch, 32GB/256GB ($599 + $400 memory)",
+        "url": "https://www.apple.com/newsroom/2024/10/apple-introduces-mac-mini-supercharged-by-m4-and-m4-pro/"
+      },
+      {
+        "date": "2026-08",
+        "price_usd": 1299,
+        "note": "M6, 32GB/256GB ($899 + $400 memory)",
+        "url": "https://daringfireball.net/2026/08/configurations_and_pricing_for_new_mac_minis_and_mac_studios"
+      }
+    ],
     "url": "https://daringfireball.net/2026/08/configurations_and_pricing_for_new_mac_minis_and_mac_studios"
   }
 ]

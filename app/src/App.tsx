@@ -224,6 +224,8 @@ function DashboardPage() {
   const machineSources: DataSourceCredit[] = [
     { label: 'Daring Fireball: Mac configurations and pricing', href: 'https://daringfireball.net/2026/08/configurations_and_pricing_for_new_mac_minis_and_mac_studios' },
     { label: 'NVIDIA DGX Spark', href: 'https://www.nvidia.com/en-us/products/workstations/dgx-spark/' },
+    { label: 'Dell Pro Precision with GB10', href: 'https://www.dell.com/en-us/shop/desktop-computers/spd/dellpromaxwithgb10fcm1253' },
+    { label: 'Micro Center: AMD Ryzen AI Halo', href: 'https://www.microcenter.com/product/717068/amd-ryzen-ai-halo-developer-platform-with-ryzen-ai-max-pro-495-processor-linux-os' },
     { label: 'Framework Desktop configurator', href: 'https://frame.work/products/desktop-diy-amd-aimax300/configuration/new' },
   ]
 

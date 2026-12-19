@@ -566,6 +566,85 @@ describe('acceptance: every JSON row appears in the UI', { timeout: 20000 }, () 
     }
   })
 
+  it('curates new local AI machines and the DGX Spark price history', async () => {
+    render(<App />)
+    const table = screen.getByRole('table', { name: 'Local AI Machines' })
+    const expected = [
+      {
+        machine: 'NVIDIA DGX Spark Founders Edition (128GB/4TB)',
+        chip: 'NVIDIA GB10 Grace Blackwell',
+        vram: '128',
+        bandwidth: '273',
+        price: '$6,950',
+        url: 'https://marketplace.nvidia.com/en-us/enterprise/personal-ai-supercomputers/dgx-spark/',
+      },
+      {
+        machine: 'Dell Pro Precision with GB10 (FCM1253, 128GB/2TB)',
+        chip: 'NVIDIA GB10 Grace Blackwell',
+        vram: '128',
+        bandwidth: '273',
+        price: '$8,111',
+        url: 'https://www.dell.com/en-us/shop/desktop-computers/spd/dellpromaxwithgb10fcm1253',
+      },
+      {
+        machine: 'AMD Ryzen AI Halo Developer Platform (Gorgon Halo, 192GB/2TB)',
+        chip: 'AMD Ryzen AI Max+ PRO 495',
+        vram: '192',
+        bandwidth: '273',
+        price: '$7,299.99',
+        url: 'https://www.microcenter.com/product/717068/amd-ryzen-ai-halo-developer-platform-with-ryzen-ai-max-pro-495-processor-linux-os',
+      },
+      {
+        machine: 'NVIDIA DGX Spark 64GB (OEM starting price)',
+        chip: 'NVIDIA GB10 Grace Blackwell',
+        vram: '64',
+        bandwidth: '273',
+        price: '$4,999',
+        url: 'https://blogs.nvidia.com/blog/local-ai-dgx-spark-64gb-sync/',
+      },
+    ]
+    for (const item of expected) {
+      const link = within(table).getByRole('link', { name: item.machine })
+      expect(link).toHaveAttribute('href', item.url)
+      const row = link.closest('tr') as HTMLElement
+      for (const value of [item.chip, item.vram, item.bandwidth, item.price]) expect(row).toHaveTextContent(value)
+    }
+
+    const history = within(table).getByRole('button', {
+      name: 'Price history for NVIDIA DGX Spark Founders Edition (128GB/4TB)',
+    })
+    fireEvent.mouseOver(history)
+    const tooltip = await screen.findByRole('tooltip')
+    for (const value of ['2025-10', '$3,999', '2026-02', '$4,699', '2026-10', '$6,950']) {
+      expect(tooltip).toHaveTextContent(value)
+    }
+    expect(within(tooltip).getByRole('link', { name: '2026-02' })).toHaveAttribute(
+      'href',
+      'https://forums.developer.nvidia.com/t/2-23-2026-price-change-announcement/361713',
+    )
+    for (const machine of expected.slice(1)) {
+      expect(screen.queryByRole('button', { name: `Price history for ${machine.machine}` })).not.toBeInTheDocument()
+    }
+  })
+
+  it('shows sourced Apple high-memory price comparisons', async () => {
+    render(<App />)
+    const table = screen.getByRole('table', { name: 'Local AI Machines' })
+    for (const machine of [
+      'Mac Studio (M5 Ultra, 2026)',
+      'Mac Studio (M5 Max, 2026)',
+      'Mac mini (M5 Pro, 2026)',
+      'Mac mini (M6, 2026)',
+    ]) {
+      expect(within(table).getByRole('button', { name: `Price history for ${machine}` })).toBeInTheDocument()
+    }
+
+    fireEvent.mouseOver(within(table).getByRole('button', { name: 'Price history for Mac Studio (M5 Ultra, 2026)' }))
+    const tooltip = await screen.findByRole('tooltip')
+    for (const value of ['2025-03', '$5,599', '2026-03', '$5,999', '2026-08', '$9,499', 'M3 Ultra', 'M5 Ultra']) {
+      expect(tooltip).toHaveTextContent(value)
+    }
+  })
   it('shows every decision.json row as a labeled bar in the top Decision Index section', () => {
     // Pin a concrete canvas so MUI X draws the chart in jsdom (no layout engine).
     const restoreCanvas = pinChartCanvas()

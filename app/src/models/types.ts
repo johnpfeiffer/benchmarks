@@ -165,6 +165,17 @@ export interface GpuEntry {
   fp16_tflops: number | null
 }
 
+/** One published price observation, dated by month. */
+export interface MachinePricePoint {
+  /** Observation month in YYYY-MM form. */
+  date: string
+  price_usd: number
+  /** Configuration or pricing context, such as launch MSRP. */
+  note?: string
+  /** Source for this exact price observation. */
+  url?: string
+}
+
 /** A local-AI machine row as embedded in machines.json. */
 export interface RawMachineEntry {
   machine: string
@@ -175,6 +186,8 @@ export interface RawMachineEntry {
   memory_bandwidth_gbs: number | null
   /** USD price of the configuration with this much memory, or null. */
   price_usd: number | null
+  /** Chronological changed-price observations, including the current price last. */
+  price_history?: MachinePricePoint[]
   /** Source URL for the configuration and price. */
   url: string
 }
@@ -186,6 +199,7 @@ export interface MachineEntry {
   vram_gb: number
   memory_bandwidth_gbs: number | null
   price_usd: number | null
+  price_history?: MachinePricePoint[]
   url: string
 }
 

@@ -1,4 +1,4 @@
-export type { DecisionEntry, GpuEntry, HardwareEntry, MachineEntry, ModelEntry, NewsEntry, ProgressEntry, RawDecisionEntry, RawGpuEntry, RawHardwareEntry, RawMachineEntry, RawModelEntry, RawNewsEntry, RawProgressEntry, SortField, SortDirection, SortState } from './types'
+export type { DecisionEntry, GpuEntry, HardwareEntry, MachineEntry, MachinePricePoint, ModelEntry, NewsEntry, ProgressEntry, RawDecisionEntry, RawGpuEntry, RawHardwareEntry, RawMachineEntry, RawModelEntry, RawNewsEntry, RawProgressEntry, SortField, SortDirection, SortState } from './types'
 export { parseDecisionEntries, parseModelEntries, parseNewsEntries, parseHardwareEntries, parseProgressEntries, parseGpuEntries, parseMachineEntries, InvariantError } from './parse'
 export { sortModels, nextSortState, DEFAULT_SORT } from './sort'
 export { mergeHardwareIntelligence, mergeHardwareProgress, modelMatchKey } from './merge'
