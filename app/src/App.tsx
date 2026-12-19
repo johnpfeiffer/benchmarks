@@ -26,9 +26,8 @@ import {
   type SelectionOverrides,
 } from './models'
 import { Dashboard, type DataSourceCredit } from './views/Dashboard'
-import { HISTORICAL_SNAPSHOTS } from './views/HistoricalIntelligenceCharts'
 import { expandSelectedEffortVariants, PARETO_SNAPSHOT_DATE, paretoSnapshotFromModels } from './models/pareto'
-import { rawIntelligenceWithHistory } from './data/intelligenceSnapshots'
+import { INTELLIGENCE_SNAPSHOT_DATES, rawIntelligenceWithHistory } from './data/intelligenceSnapshots'
 import rawNewsData from './data/news.json'
 import rawDecisionData from './data/decision.json'
 // The 2026-11-04 snapshot keeps Decision Index v1.0 so the version selector
@@ -176,13 +175,14 @@ function DashboardPage() {
 
   // The Pareto Frontier uses the same selected models as the Intelligence
   // chart, keeping only costed rows. Its snapshot stays dated by the selected
-  // version's chart capture (the current ledger uses its model-page read date).
+  // version's archive capture (INTELLIGENCE_SNAPSHOT_DATES, which also covers
+  // versions without captured chart images; the current ledger uses its
+  // model-page read date).
   const paretoDataset = useMemo(() => {
-    const captured = HISTORICAL_SNAPSHOTS.find((snapshot) => snapshot.version === aaVersion)?.captured
     const entries = showAllEffortLevels
       ? expandSelectedEffortVariants(table.chartEntries, intelligenceEntries)
       : table.chartEntries
-    return paretoSnapshotFromModels(entries, aaVersion, captured ?? PARETO_SNAPSHOT_DATE)
+    return paretoSnapshotFromModels(entries, aaVersion, INTELLIGENCE_SNAPSHOT_DATES[aaVersion] ?? PARETO_SNAPSHOT_DATE)
   }, [table.chartEntries, intelligenceEntries, aaVersion, showAllEffortLevels])
 
   const sources: DataSourceCredit[] = [

@@ -102,7 +102,9 @@ progress instead of just change.
    `app/src/data/intelligenceSnapshots.ts` (the shared current+archive
    list consumed by both `App.tsx` and the acceptance suite — add it
    there once; before this module existed, mirrored concatenations
-   drifted and the acceptance suite silently lost the new snapshot),
+   drifted and the acceptance suite silently lost the new snapshot), and
+   add the version's capture date to `INTELLIGENCE_SNAPSHOT_DATES` in the
+   same module (it drives the Pareto snapshot caption for that version),
    `app/src/models/__tests__/data.test.ts`, `architecture.md`, and
    `README.md`.
 3. For every model with a published measured aggregate under the new
