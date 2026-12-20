@@ -8,21 +8,35 @@ maintainer curation decision.
 
 ## Choose the destination
 
-- [hardware.json](../../../../app/src/data/hardware.json) requires verified
-  Unsloth GGUF files for the exact open-weight variant. Use the original model
-  provider and the Unsloth repository URL. Open the URL and verify its files
-  because the parser accepts any nonempty string. Map only `UD-IQ1_M`, `UD-Q2_K_XL`
-  and `UD-Q4_K_XL` to their respective fields, whether flat or in directories.
-  Round GB to at most two decimals. Use `null` for an unpublished quant.
-  Defer incomplete evidence. Skip insertion if no supported quant is confirmed.
-  Store total parameters in B/T form and keep active counts in research notes.
+- [hardware.json](../../../../app/src/data/hardware.json) requires a verified
+  Unsloth artifact for the exact open-weight variant. Use the original model
+  provider and the actual Unsloth repository URL. Open the URL and verify its
+  files because the parser accepts any nonempty string. Map only `UD-IQ1_M`,
+  `UD-Q2_K_XL` and `UD-Q4_K_XL` to their respective fields, whether flat or in
+  directories. Round GB to at most two decimals. Use `null` for an unpublished
+  quant.
+- For a published non-UD Unsloth artifact, use `other_format` and
+  `other_size_gb`, leave all three UD fields `null`, and link the actual
+  repository. Never put its size in a UD quant column. Sum `.safetensors`
+  weight shards, excluding the JSON index, and divide by 1e9. Inspect parameter
+  dtypes before naming the format: BF16 metadata can coexist with quantized
+  tensors, so do not call the whole checkpoint BF16 unless that is its format.
+  For example, `unsloth/Kimi-K3.1-Pro` has 96 mixed U8/BF16 safetensors shards
+  totaling 1561.29 SI GB, represented as `other_format: "Safetensors (8-bit/BF16)"`;
+  it is not a UD GGUF row.
+- Defer incomplete evidence and skip insertion if no supported artifact is
+  confirmed. Store total parameters in B/T form and keep active counts in
+  research notes.
   ```json
   {"model":"Qwen4 35B A3B","provider":"Alibaba","total_params":"35B","iq1_m_gb":22.35,"q2_k_xl_gb":27.68,"q4_k_xl_gb":36.24,"url":"https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF"}
   ```
-- Other useful conversions (including NVFP4), serving recipes and local
-  engines belong in `hardwareResources` in [App.tsx](../../../../app/src/App.tsx)
-  under Beyond Unsloth. Dedupe links. Link engines directly to their repos.
-  A resource alone needs no table or Progress row.
+- Other publishers' useful conversions (including NVFP4), serving recipes and
+  local engines belong in `hardwareResources` in
+  [App.tsx](../../../../app/src/App.tsx) under Beyond Unsloth. Non-UD Unsloth
+  artifacts use the table's `other_*` fields; releases from other publishers
+  stay under Beyond Unsloth. Dedupe links and link engines directly to their
+  repositories. Include a measured weight-shard size in the resource label when
+  useful. A resource alone needs no table or Progress row.
 
 ## AA Progress and verification
 

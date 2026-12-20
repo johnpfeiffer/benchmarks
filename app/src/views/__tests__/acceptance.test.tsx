@@ -238,11 +238,15 @@ describe('acceptance: every JSON row appears in the UI', { timeout: 20000 }, () 
     const section = screen.getByRole('heading', { name: 'Pareto Frontier' }).closest('section') as HTMLElement
     // Newest version by default: the current ledger dated by its page reads.
     expect(within(section).getByText(/Intelligence Index v5\.1 · Snapshot 2026-12-19/)).toBeInTheDocument()
-    // v4.3.2 has no captured charts, so its snapshot date falls back to the
-    // current ledger's page-read date.
+    // v5.0.2 is dated by its archive capture (2026-12-16), not the current
+    // ledger's read date.
+    fireEvent.click(screen.getAllByRole('button', { name: 'v5.0.2' })[0])
+    expect(within(section).getByText(/Intelligence Index v5\.0\.2 · Snapshot 2026-12-16/)).toBeInTheDocument()
+    // v4.3.2 has no captured charts either; its snapshot still dates by its
+    // own archive capture (2026-10-27), never the current ledger's read date.
     fireEvent.click(screen.getAllByRole('button', { name: 'v4.3.2' })[0])
-    expect(within(section).getByText(/Intelligence Index v4\.3\.2 · Snapshot 2026-12-19/)).toBeInTheDocument()
-    // Historical versions are dated by their chart capture.
+    expect(within(section).getByText(/Intelligence Index v4\.3\.2 · Snapshot 2026-10-27/)).toBeInTheDocument()
+    // Historical versions with chart captures use the same archive dates.
     fireEvent.click(screen.getAllByRole('button', { name: 'v4.2' })[0])
     expect(within(section).getByText(/Intelligence Index v4\.2 · Snapshot 2026-09-04/)).toBeInTheDocument()
     fireEvent.click(screen.getAllByRole('button', { name: 'v4.1.1' })[0])
@@ -396,14 +400,47 @@ describe('acceptance: every JSON row appears in the UI', { timeout: 20000 }, () 
       const row = link.closest('tr') as HTMLElement
       expect(row.textContent).toContain(h.provider)
       expect(row.textContent).toContain(h.total_params)
-      for (const quant of [h.iq1_m_gb, h.q2_k_xl_gb, h.q4_k_xl_gb]) {
-        if (quant !== null) expect(row.textContent).toContain(String(quant))
+      for (const size of [h.iq1_m_gb, h.q2_k_xl_gb, h.q4_k_xl_gb, h.other_size_gb]) {
+        if (size != null) expect(row.textContent).toContain(String(size))
       }
+      if (h.other_format) expect(row.textContent).toContain(h.other_format)
       expect(row.textContent).toContain(
         h.intelligence_score == null ? '*' : String(h.intelligence_score),
       )
       if (h.progress != null) expect(row.textContent).toContain(String(h.progress))
     }
+  })
+
+  it('curates the requested Unsloth rows and measured GGUF/safetensors sizes', () => {
+    render(<App />)
+    const table = screen.getByRole('table', { name: 'Unsloth Open Weight Hosting Sizes' })
+
+    expect(within(table).queryByRole('link', { name: 'GLM-5.2 (max)' })).not.toBeInTheDocument()
+    expect(within(table).queryByRole('link', { name: 'Qwen3.8 2.4T A95B' })).not.toBeInTheDocument()
+
+    const link = within(table).getByRole('link', { name: 'DeepSeek V4.1 Flash 1214' })
+    expect(link).toHaveAttribute('href', 'https://huggingface.co/unsloth/DeepSeek-V4.1-Flash-1214-GGUF')
+    const row = link.closest('tr') as HTMLElement
+    for (const value of ['DeepSeek', '763B', '250.4', '334.79', '506.85', '330.2']) {
+      expect(row).toHaveTextContent(value)
+    }
+
+    const kimiLink = within(table).getByRole('link', { name: 'Kimi K3.1 Pro' })
+    expect(kimiLink).toHaveAttribute('href', 'https://huggingface.co/unsloth/Kimi-K3.1-Pro')
+    const kimiRow = kimiLink.closest('tr') as HTMLElement
+    const kimiCells = within(kimiRow).getAllByRole('cell').map((cell) => cell.textContent)
+    expect(kimiCells).toEqual([
+      'Kimi K3.1 Pro',
+      'Moonshot AI',
+      '43',
+      '337.2',
+      '2.8T',
+      '*',
+      '*',
+      '*',
+      'Safetensors (8-bit/BF16)',
+      '1561.29',
+    ])
   })
 
   it('marks the maintainer-flagged unusable 6.2 models with struck names, dotted scores, and dashed bars', () => {
@@ -441,7 +478,7 @@ describe('acceptance: every JSON row appears in the UI', { timeout: 20000 }, () 
     const section = screen.getByRole('heading', { name: 'HuggingFace Estimated Hardware' }).closest('section') as HTMLElement
     expect(within(section).getByText(/Beyond Unsloth/)).toBeInTheDocument()
     const resources: Array<[string, string]> = [
-      ['NVIDIA Kimi K3.1 Pro NVFP4 (Hugging Face)', 'https://huggingface.co/nvidia/Kimi-K3.1-Pro-NVFP4'],
+      ['NVIDIA Kimi K3.1 Pro NVFP4 — 1,605.13 GB (Hugging Face)', 'https://huggingface.co/nvidia/Kimi-K3.1-Pro-NVFP4'],
       ['vLLM recipe: Kimi K3.1 Pro', 'https://recipes.vllm.ai/moonshotai/Kimi-K3.1-Pro'],
       ['vLLM recipe: Inkling 2 Small', 'https://recipes.vllm.ai/thinkingmachines/Inkling-2-Small'],
       ['Inco Splash — Apple-silicon engine (loads Unsloth GGUF + MLX)', 'https://github.com/incoai/splash'],

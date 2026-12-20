@@ -307,8 +307,10 @@ All views are pure (props in, callbacks out, no business logic):
   Frontier". The chart follows the Model Details version and model selections:
   the controller derives the published snapshot from the Intelligence chart's
   selected rows carrying `cost_usd` (`paretoSnapshotFromModels(chartEntries,
-  version, date)` in `models/pareto.ts`), dated by the version's chart capture
-  (`HISTORICAL_SNAPSHOTS`; the current ledger uses `PARETO_SNAPSHOT_DATE`,
+  version, date)` in `models/pareto.ts`), dated by the version's archive
+  capture (`INTELLIGENCE_SNAPSHOT_DATES` in `data/intelligenceSnapshots.ts`,
+  covering every archived version with or without captured chart images; the
+  current ledger uses `PARETO_SNAPSHOT_DATE`,
   the date its model pages were last read), so the chart is real measured
   data (`sample: false`) and stays single-version: each point pairs the score
   and cost read from the same AA model page under that index version. A
@@ -370,8 +372,11 @@ All views are pure (props in, callbacks out, no business logic):
 - `HardwareTable` - sortable table of hardware details titled "Unsloth Open
   Weight Hosting Sizes"; headers `Model`,
   `Provider`, `Intelligence (<aaVersion>)`, `AA Progress`, `Total Params`, `UD-IQ1_M (GB)`,
-  `UD-Q2_K_XL (GB)`, `UD-Q4_K_XL (GB)`; click headers to toggle asc/desc. Model
-  names link to their HuggingFace model pages. Missing quants render as `*`.
+  `UD-Q2_K_XL (GB)`, `UD-Q4_K_XL (GB)`, `Other format`, `Other size (GB)`;
+  click headers to toggle asc/desc. Model names link to their HuggingFace
+  model pages. Missing quants and optional non-UD artifact fields render as
+  `*`. The chart plots only the three UD columns; other artifact sizes stay
+  in the table so they cannot be mistaken for UD quants.
   The `Intelligence` column is attached by the controller
   (`mergeHardwareIntelligence`) via the normalized `modelMatchKey`
   model-name match, with a unique size-suffix-only prefix fallback (e.g.
