@@ -1,6 +1,10 @@
 import { useMemo, useState } from 'react'
+import HistoryIcon from '@mui/icons-material/History'
+import TrendingDownIcon from '@mui/icons-material/TrendingDown'
+import TrendingUpIcon from '@mui/icons-material/TrendingUp'
 import {
   Box,
+  IconButton,
   Link,
   Table,
   TableBody,
@@ -9,6 +13,7 @@ import {
   TableHead,
   TableSortLabel,
   TableRow,
+  Tooltip,
   Typography,
 } from '@mui/material'
 import type { MachineEntry } from '../models'
@@ -60,6 +65,50 @@ const COLUMNS: Array<{ label: string; field: SortField }> = [
 
 function formatPrice(price_usd: number | null): string {
   return price_usd === null ? '*' : `$${price_usd.toLocaleString('en-US')}`
+}
+
+function PriceHistoryControl({ entry }: { entry: MachineEntry }) {
+  const history = entry.price_history
+  if (!history || history.length < 2) return null
+  const current = history[history.length - 1]
+  const previous = history[history.length - 2]
+  const increased = current.price_usd > previous.price_usd
+  const decreased = current.price_usd < previous.price_usd
+  const Icon = increased ? TrendingUpIcon : decreased ? TrendingDownIcon : HistoryIcon
+
+  return (
+    <Tooltip
+      arrow
+      title={(
+        <Box sx={{ py: 0.5 }}>
+          <Typography variant="subtitle2" sx={{ mb: 0.5 }}>Price history</Typography>
+          <Box component="ol" sx={{ m: 0, pl: 2 }}>
+            {history.map((point) => (
+              <Box component="li" key={`${point.date}:${point.price_usd}`} sx={{ mb: 0.5 }}>
+                <Typography variant="body2" component="span">
+                  {point.url ? (
+                    <Link href={point.url} target="_blank" rel="noopener noreferrer" color="inherit">
+                      {point.date}
+                    </Link>
+                  ) : point.date}
+                  {': '}{formatPrice(point.price_usd)}{point.note ? ` · ${point.note}` : ''}
+                </Typography>
+              </Box>
+            ))}
+          </Box>
+        </Box>
+      )}
+    >
+      <IconButton
+        size="small"
+        color={increased ? 'warning' : decreased ? 'success' : 'default'}
+        aria-label={`Price history for ${entry.machine}`}
+        sx={{ p: 0.25, ml: 0.5 }}
+      >
+        <Icon fontSize="small" />
+      </IconButton>
+    </Tooltip>
+  )
 }
 
 interface LocalHardwareTableProps {
@@ -117,7 +166,12 @@ export function LocalHardwareTable({ entries, title }: LocalHardwareTableProps) 
                 <TableCell>{entry.chip}</TableCell>
                 <TableCell>{entry.vram_gb}</TableCell>
                 <TableCell>{entry.memory_bandwidth_gbs ?? '*'}</TableCell>
-                <TableCell>{formatPrice(entry.price_usd)}</TableCell>
+                <TableCell>
+                  <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', whiteSpace: 'nowrap' }}>
+                    {formatPrice(entry.price_usd)}
+                    <PriceHistoryControl entry={entry} />
+                  </Box>
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>

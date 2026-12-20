@@ -252,6 +252,30 @@ describe('parseMachineEntries', () => {
     ])
     expect(out[0].memory_bandwidth_gbs).toBeNull()
     expect(out[0].price_usd).toBeNull()
+    expect(out[0].price_history).toBeUndefined()
+  })
+
+  const validHistory: RawMachineEntry['price_history'] = [
+    { date: '2025-10', price_usd: 3999, note: 'Launch MSRP', url: 'https://example.com/launch' },
+    { date: '2026-02', price_usd: 4699, note: 'Current MSRP', url: 'https://example.com/current' },
+  ]
+
+  it('preserves chronological price history whose latest point is the current price', () => {
+    const out = parseMachineEntries([{ ...validMachines[1], price_history: validHistory }])
+    expect(out[0].price_history).toEqual(validHistory)
+    expect(out[0].price_history).not.toBe(validHistory)
+  })
+
+  it.each([
+    { name: 'only one point', history: [validHistory[1]] },
+    { name: 'latest price mismatch', history: [validHistory[0], { ...validHistory[1], price_usd: 4500 }] },
+    { name: 'dates out of order', history: [validHistory[1], { ...validHistory[0], date: '2025-11' }] },
+    { name: 'invalid month', history: [validHistory[0], { ...validHistory[1], date: '2026-13' }] },
+    { name: 'non-positive price', history: [validHistory[0], { ...validHistory[1], price_usd: 0 }] },
+  ])('rejects invalid price history: $name', ({ history }) => {
+    expect(() => parseMachineEntries([
+      { ...validMachines[1], price_history: history },
+    ])).toThrowError(expect.objectContaining({ invariant: 'MACHINE-PRICE-HISTORY' }))
   })
 
   // Table-driven structural guard cases: each row should be rejected.
