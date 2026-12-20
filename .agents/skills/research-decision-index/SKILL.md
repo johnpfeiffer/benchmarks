@@ -17,7 +17,7 @@ is not about using decision models in the application itself.
 Related skills: individual Intelligence models → `research-ai-models`;
 Intelligence version refreshes → `refresh-intelligence-index`; news
 coverage of decision models → `benchmark-news-lookup`; local GGUF sizes →
-`research-ai-hardware`.
+[research-open-weight-models](../research-open-weight-models/SKILL.md).
 
 ## Data source and extraction
 

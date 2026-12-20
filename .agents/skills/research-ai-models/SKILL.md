@@ -1,6 +1,6 @@
 ---
 name: research-ai-models
-description: Research and update individual Intelligence Index models on the dashboard (app/src/data/ai.json), and discover new model candidates (Decision models included — their rows are applied via research-decision-index). Use when asked to add a model, check for new models, verify a model's score/provider/open-weight status/release date/bar color, or extract its total Intelligence Index evaluation cost for a Pareto chart. For whole-index version refreshes (regrades, methodology revisions, historical snapshots and migrations) use refresh-intelligence-index.
+description: Research and update individual Intelligence Index models on the dashboard (app/src/data/ai.json), and discover new model candidates (Decision models included — their rows are applied via research-decision-index). Use when asked to add a model, check for new models, verify a model's score/provider/curated open_weight flag/release date/bar color, or extract its total Intelligence Index evaluation cost for a Pareto chart. For whole-index version refreshes (regrades, methodology revisions, historical snapshots and migrations) use refresh-intelligence-index.
 ---
 
 # Research AI Models
@@ -8,6 +8,9 @@ description: Research and update individual Intelligence Index models on the das
 The dashboard tracks AI models in `app/src/data/ai.json` (Artificial
 Analysis Intelligence Index scores). News coverage of models is a separate
 concern handled by the `benchmark-news-lookup` skill.
+For actual weight availability, provenance, parameter counts or quantizations,
+use [research-open-weight-models](../research-open-weight-models/SKILL.md).
+Keep the curated `ai.json` flag separate from evidence of downloadable files.
 
 ## Version refreshes are a separate skill
 

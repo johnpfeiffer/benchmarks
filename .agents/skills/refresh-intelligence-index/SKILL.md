@@ -14,7 +14,7 @@ its own application skill, `research-decision-index`.
 ## Why the meticulous versioning and historical snapshots
 
 The same rationale that makes open weights durable (see
-`research-ai-hardware/SKILL.md`) applies to the scores themselves: **a
+[research-open-weight-models](../research-open-weight-models/SKILL.md)) applies to the scores themselves: **a
 benchmark score is never a property of the model alone — it is a property
 of model × evaluation suite × date.** Each AA index version is a
 different ruler, so a number without its ruler and its date is not a
