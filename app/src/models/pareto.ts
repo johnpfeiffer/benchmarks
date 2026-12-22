@@ -20,10 +20,10 @@ export interface ParetoDataset {
 
 /**
  * Metadata for the current ledger's snapshot: which aa_version block feeds
- * the chart by default, and the date its per-model pages were read. Bump
- * both when a new index version becomes the current ledger. Historical
- * versions derive their snapshot from the same function, dated by the
- * capture date of their backfill (see HISTORICAL_SNAPSHOTS).
+ * the chart by default, and the date of its latest model-page update. Bump
+ * the date when adding or refreshing rows, and the version when a new index
+ * becomes the current ledger. Historical versions use their frozen ledger
+ * capture dates (see INTELLIGENCE_SNAPSHOT_DATES).
  * v5.1 (2026-12-19) is composition-changing: CritPt v2 was replaced by
  * FrontierPhysics (same 10% weight), AutomationBench-AA upgraded to 1.5
  * (100 tasks x3 runs), and GDP.pdf to v1.1 (agents for generation and
@@ -33,7 +33,7 @@ export interface ParetoDataset {
  */
 export const PARETO_SNAPSHOT_AA_VERSION = 'v5.1'
 export const PARETO_SNAPSHOT_VERSION = `Artificial Analysis Intelligence Index ${PARETO_SNAPSHOT_AA_VERSION}`
-export const PARETO_SNAPSHOT_DATE = '2026-12-19'
+export const PARETO_SNAPSHOT_DATE = '2026-12-22'
 
 function effortFamilyKey(entry: ModelEntry): string {
   return `${entry.aa_version}\0${entry.provider.toLowerCase()}\0${modelMatchKey(entry.model)}`

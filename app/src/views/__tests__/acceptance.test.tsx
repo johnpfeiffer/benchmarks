@@ -237,7 +237,7 @@ describe('acceptance: every JSON row appears in the UI', { timeout: 20000 }, () 
     expandSection(/Pareto Frontier/)
     const section = screen.getByRole('heading', { name: 'Pareto Frontier' }).closest('section') as HTMLElement
     // Newest version by default: the current ledger dated by its page reads.
-    expect(within(section).getByText(/Intelligence Index v5\.1 · Snapshot 2026-12-19/)).toBeInTheDocument()
+    expect(within(section).getByText(/Intelligence Index v5\.1 · Snapshot 2026-12-22/)).toBeInTheDocument()
     // v5.0.2 is dated by its archive capture (2026-12-16), not the current
     // ledger's read date.
     fireEvent.click(screen.getAllByRole('button', { name: 'v5.0.2' })[0])

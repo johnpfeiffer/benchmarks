@@ -61,6 +61,11 @@ pieces is high: even Xiaomi's unusually substantive MiMo-V2.6 launch post
 (full RL training detail, honest gaps) was removed in review as too
 vendor-adjacent (2026-09-24).
 
+Maintainer-selected exception (2026-12-22): the HWBusters Claude Opus 5.6 /
+Sonnet 5.6 review was approved for its thorough measurements despite
+writing-style concerns. This approves that article, not HWBusters posts
+in general. Use the explicitly selected [page 7 summary and verdict](https://hwbusters.com/systems/claude-opus-5-6-sonnet-5-6-benchmarks-vs-gpt-6-3-gemini-local-ai/7/).
+
 ## Declined is not vetoed; practitioner consensus is evidence
 
 Two learnings from the GPT-6.2 Astra/Sol backlash coverage (2026-11):
@@ -85,6 +90,10 @@ Two learnings from the GPT-6.2 Astra/Sol backlash coverage (2026-11):
   The AA Muse Ember 1.1 analysis (2026-12-08) was added then removed the
   same day when the maintainer vetoed the model ("Meta's fake mid model"):
   when a model is struck from a curation PR, strike its news coverage too.
+  SubQ Savant and its launch analysis were likewise rejected on 2026-12-22
+  as a niche entrant without compelling value over stronger open-weight
+  alternatives (see `research-ai-models` for the scope). Existing SubQ Snap
+  coverage and Decision rows are unaffected.
 - **A representative sampling of credible practitioners is substance, not
   subjectivity.** Failure coverage qualifies when it names specific,
   reproducible behavioral symptoms (blocking follow-up questions, early
@@ -120,6 +129,9 @@ Two learnings from the GPT-6.2 Astra/Sol backlash coverage (2026-11):
 - Use the original outlet's URL, not a syndication or aggregator copy
   (e.g. not the Yahoo republish of another site's article), and strip
   tracking parameters.
+- An explicitly selected section or paginated subpage takes precedence
+  over root canonical metadata. Preserve the maintainer's landing URL
+  (precedent: the HWBusters page 7 verdict above), not the article root.
 - Verify the live page actually serves the article. A 403 or Cloudflare
   challenge means bot-blocked, not defunct; the original URL stays canonical
   (retry with a browser user-agent to confirm content). On a real 404,

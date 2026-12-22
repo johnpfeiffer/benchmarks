@@ -191,7 +191,7 @@ Language-model comparisons are excluded even when flagged default, since
 excludes AA-default dominated cheap/fast variants (v1.0: Decider Flash
 v1.2, Drex 2.0; v2.1: Decider Flash v1.3, Drex 2.0) — noise in a class
 that is already cheap and fast. The current file holds only the newest
-index version (16 rows); superseded versions live in dated
+index version (20 rows as of 2026-12-22); superseded versions live in dated
 `decision-YYYY-MM-DD.json` snapshots (v1.0: `decision-2026-11-04.json`),
 concatenated at parse time so the Decision Models Details summary's
 version selector can show each snapshot — the same pattern as the

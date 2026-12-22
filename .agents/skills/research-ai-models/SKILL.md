@@ -60,9 +60,9 @@ Artificial Analysis:
 ## Maintainer curation vetoes (apply before proposing additions)
 
 A measured score is necessary, not sufficient: the maintainer curates
-which measured models enter `ai.json`. Standing vetoes from the 2026-12-12
-curation review (PR #92) — apply them to future refreshes and do NOT
-re-propose:
+which measured models enter `ai.json`. Standing vetoes from maintainer
+curation reviews (initially 2026-12-12, PR #92) — apply them to future
+refreshes and do NOT re-propose:
 - MiniMax new releases (e.g. MiniMax-M4): "Chinese semi-open model that's
   constantly mid". The legacy MiniMax-M3 row stays; no new MiniMax models.
 - Meta Muse Ember (all versions): "Meta's fake mid model". Other Muse rows
@@ -78,6 +78,13 @@ re-propose:
   is set by models the maintainer actually runs locally (Qwen3.8 27B,
   Inkling 2 Mini); a tiny model must clear that usefulness bar, not an
   AA superlative. Their AA launch/superlative articles are vetoed too.
+- SubQ Savant (2026-12-22): a niche entrant with no compelling value over
+  stronger open-weight alternatives. Do not add the model or its launch
+  analysis just because AA publishes measured scores. This is a curation
+  rejection, not a claim that Terminal-Bench 4.1 or FrontierCode results
+  are absent. It does not veto Subquadratic as a provider or the existing
+  SubQ Snap Decision row.
+
 Counter-example: Amazon Ergo was kept by explicit request ("leave it in
 just because they should be embarrassed") — a mid score is not itself a
 veto when the maintainer wants the record visible. Previously declined
