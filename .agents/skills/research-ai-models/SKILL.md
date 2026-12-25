@@ -169,11 +169,6 @@ Row shape: `{ "model", "intelligence_score", "aa_version", "cost_usd"?,
   ledger: AA regrades every measured model, so every row takes the new tag
   and no archive file is created. Composition-changing versions still get
   the full archival treatment below.
-- GLM-5.4 was flagged `open_weight: true` by explicit maintainer
-  decision (2026-12-12, PR #92) as an open-weights-family designation
-  even though the HF files had not shipped (zai-org/GLM-5.4 still 401 at
-  that date). Do not auto-revert it; add hardware rows only once real
-  GGUF files exist.
 - `open_weight` defaults to false; set true only for the curated
   open-weight families: kimi, minimax, deepseek, nemotron, qwen, glm,
   mistral, gemma, gpt-oss, inkling.

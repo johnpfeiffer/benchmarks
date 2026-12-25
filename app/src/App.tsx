@@ -219,6 +219,10 @@ function DashboardPage() {
     { label: 'NVIDIA Kimi K3.1 Pro NVFP4 — 1,605.13 GB (Hugging Face)', href: 'https://huggingface.co/nvidia/Kimi-K3.1-Pro-NVFP4' },
     { label: 'vLLM recipe: Kimi K3.1 Pro', href: 'https://recipes.vllm.ai/moonshotai/Kimi-K3.1-Pro' },
     { label: 'vLLM recipe: Inkling 2 Small', href: 'https://recipes.vllm.ai/thinkingmachines/Inkling-2-Small' },
+    { label: 'Z.ai GLM-5.4 MXFP8 — 780.24 GB (official Hugging Face)', href: 'https://huggingface.co/zai-org/GLM-5.4' },
+    { label: 'GLM-5.4 GGUF — Q4_K_M 427.59 GB (custom llama.cpp branch)', href: 'https://huggingface.co/Xylolabs/GLM-5.4-GGUF' },
+    { label: 'vLLM recipe: GLM-5.4', href: 'https://recipes.vllm.ai/zai-org/GLM-5.4' },
+    { label: 'SGLang cookbook: GLM-5.4', href: 'https://cookbook.sglang.io/autoregressive/GLM/GLM-5.4' },
     { label: 'Inco Splash — Apple-silicon engine (loads Unsloth GGUF + MLX)', href: 'https://github.com/incoai/splash' },
   ]
   const machineSources: DataSourceCredit[] = [

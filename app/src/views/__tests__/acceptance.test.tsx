@@ -481,6 +481,10 @@ describe('acceptance: every JSON row appears in the UI', { timeout: 20000 }, () 
       ['NVIDIA Kimi K3.1 Pro NVFP4 — 1,605.13 GB (Hugging Face)', 'https://huggingface.co/nvidia/Kimi-K3.1-Pro-NVFP4'],
       ['vLLM recipe: Kimi K3.1 Pro', 'https://recipes.vllm.ai/moonshotai/Kimi-K3.1-Pro'],
       ['vLLM recipe: Inkling 2 Small', 'https://recipes.vllm.ai/thinkingmachines/Inkling-2-Small'],
+      ['Z.ai GLM-5.4 MXFP8 — 780.24 GB (official Hugging Face)', 'https://huggingface.co/zai-org/GLM-5.4'],
+      ['GLM-5.4 GGUF — Q4_K_M 427.59 GB (custom llama.cpp branch)', 'https://huggingface.co/Xylolabs/GLM-5.4-GGUF'],
+      ['vLLM recipe: GLM-5.4', 'https://recipes.vllm.ai/zai-org/GLM-5.4'],
+      ['SGLang cookbook: GLM-5.4', 'https://cookbook.sglang.io/autoregressive/GLM/GLM-5.4'],
       ['Inco Splash — Apple-silicon engine (loads Unsloth GGUF + MLX)', 'https://github.com/incoai/splash'],
     ]
     for (const [label, href] of resources) {
