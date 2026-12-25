@@ -13,6 +13,7 @@
   {"model":"GPT-6.1 Terra (max)","intelligence_score":47,"aa_version":"v5.1","cost_usd":932.54,"provider":"OpenAI","open_weight":false,"color":"#1f1f1f","released":"2026-10-26"},
   {"model":"Muse Wonder Full (max)","intelligence_score":46,"aa_version":"v5.1","provider":"Meta","open_weight":false,"color":"#0089f4","released":"2026-10-12"},
   {"model":"Kimi K3.1 Pro","intelligence_score":43,"aa_version":"v5.1","cost_usd":3188.72,"provider":"Moonshot AI","open_weight":true,"color":"#00B4D8","released":"2026-10-23"},
+  {"model": "Kimi K3.2 Flash", "intelligence_score": 43, "aa_version": "v5.1", "provider": "Moonshot AI", "open_weight": true, "color": "#00B4D8", "released": "2026-12-21"},
   {"model":"Qwen4 Max","intelligence_score":39,"aa_version":"v5.1","cost_usd":2376.03,"provider":"Alibaba","open_weight":false,"color":"#F54F35","released":"2026-11-16"},
   {"model":"DeepSeek V4.1 Flash 1214 (max)","intelligence_score":38,"aa_version":"v5.1","cost_usd":608.88,"provider":"DeepSeek","open_weight":true,"color":"#2243e6","released":"2026-12-14"},
   {"model":"GLM-5.4","intelligence_score":37,"aa_version":"v5.1","cost_usd":4051.54,"provider":"Z AI","open_weight":true,"color":"#1c7ff8","released":"2026-12-02"},

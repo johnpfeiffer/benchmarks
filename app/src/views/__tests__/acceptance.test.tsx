@@ -300,6 +300,7 @@ describe('acceptance: every JSON row appears in the UI', { timeout: 20000 }, () 
     const paretoSection = screen.getByRole('heading', { name: 'Pareto Frontier' }).closest('section') as HTMLElement
     const closed = 'Gemini 4 Carbon (high)'
     const open = 'Kimi K3.1 Pro'
+    const flash = 'Kimi K3.2 Flash'
     const rowButton = (model: string) => within(table).getByRole('button', { name: model })
     const point = (model: string) => within(paretoSection).queryByRole('button', {
       name: (accessibleName) => accessibleName.startsWith(`${model},`),
@@ -308,6 +309,7 @@ describe('acceptance: every JSON row appears in the UI', { timeout: 20000 }, () 
     fireEvent.click(within(intelligenceSection).getByRole('button', { name: 'Open Weights' }))
     expect(rowButton(closed)).toHaveAttribute('aria-pressed', 'false')
     expect(rowButton(open)).toHaveAttribute('aria-pressed', 'true')
+    expect(rowButton(flash)).toHaveAttribute('aria-pressed', 'true')
 
     // Include a closed-weight exception and exclude an open-weight one.
     fireEvent.click(rowButton(closed))
