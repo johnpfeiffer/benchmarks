@@ -300,6 +300,7 @@ describe('acceptance: every JSON row appears in the UI', { timeout: 20000 }, () 
     const paretoSection = screen.getByRole('heading', { name: 'Pareto Frontier' }).closest('section') as HTMLElement
     const closed = 'Gemini 4 Carbon (high)'
     const open = 'Kimi K3.1 Pro'
+    const flash = 'Kimi K3.2 Flash'
     const rowButton = (model: string) => within(table).getByRole('button', { name: model })
     const point = (model: string) => within(paretoSection).queryByRole('button', {
       name: (accessibleName) => accessibleName.startsWith(`${model},`),
@@ -308,6 +309,7 @@ describe('acceptance: every JSON row appears in the UI', { timeout: 20000 }, () 
     fireEvent.click(within(intelligenceSection).getByRole('button', { name: 'Open Weights' }))
     expect(rowButton(closed)).toHaveAttribute('aria-pressed', 'false')
     expect(rowButton(open)).toHaveAttribute('aria-pressed', 'true')
+    expect(rowButton(flash)).toHaveAttribute('aria-pressed', 'true')
 
     // Include a closed-weight exception and exclude an open-weight one.
     fireEvent.click(rowButton(closed))
@@ -481,6 +483,10 @@ describe('acceptance: every JSON row appears in the UI', { timeout: 20000 }, () 
       ['NVIDIA Kimi K3.1 Pro NVFP4 — 1,605.13 GB (Hugging Face)', 'https://huggingface.co/nvidia/Kimi-K3.1-Pro-NVFP4'],
       ['vLLM recipe: Kimi K3.1 Pro', 'https://recipes.vllm.ai/moonshotai/Kimi-K3.1-Pro'],
       ['vLLM recipe: Inkling 2 Small', 'https://recipes.vllm.ai/thinkingmachines/Inkling-2-Small'],
+      ['Z.ai GLM-5.4 MXFP8 — 780.24 GB (official Hugging Face)', 'https://huggingface.co/zai-org/GLM-5.4'],
+      ['GLM-5.4 GGUF — Q4_K_M 427.59 GB (custom llama.cpp branch)', 'https://huggingface.co/Xylolabs/GLM-5.4-GGUF'],
+      ['vLLM recipe: GLM-5.4', 'https://recipes.vllm.ai/zai-org/GLM-5.4'],
+      ['SGLang cookbook: GLM-5.4', 'https://cookbook.sglang.io/autoregressive/GLM/GLM-5.4'],
       ['Inco Splash — Apple-silicon engine (loads Unsloth GGUF + MLX)', 'https://github.com/incoai/splash'],
     ]
     for (const [label, href] of resources) {
