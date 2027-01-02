@@ -380,6 +380,9 @@ describe('acceptance: every JSON row appears in the UI', { timeout: 20000 }, () 
     // remaining entries join the list.
     expandSection(/Hand Picked News/)
     const section = screen.getByRole('heading', { name: 'Hand Picked News' }).closest('section') as HTMLElement
+    const mastraUrl = 'https://mastra.ai/research/decision-models-pareto-frontier'
+    const mastraLink = within(section).getByRole('link', { name: mastraUrl })
+    expect(mastraLink.closest('li')?.textContent).toContain('2026-12-21')
     expect(within(section).getAllByRole('listitem')).toHaveLength(news.length)
     for (const entry of news) {
       const link = within(section).getByRole('link', { name: entry.url })
@@ -661,6 +664,8 @@ describe('acceptance: every JSON row appears in the UI', { timeout: 20000 }, () 
         'href',
         'https://artificialanalysis.ai/articles/artificial-analysis-decision-index',
       )
+      expect(within(section).getAllByText('Drex Max v2.5').length).toBeGreaterThan(0)
+      expect(within(section).queryByText('Drex Max v2', { exact: true })).not.toBeInTheDocument()
       for (const entry of decision) {
         expect(within(section).getAllByText(entry.model).length).toBeGreaterThan(0)
       }

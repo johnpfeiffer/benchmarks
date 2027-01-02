@@ -27,6 +27,25 @@ Tier 1, independent benchmarkers and technical analysis (strongly preferred):
 - Interconnects (`interconnects.ai`, Nathan Lambert): technical training/analysis deep dives
 - METR (`metr.org/blog`): independent capability evals
 
+Positive selection signals:
+
+- A unique technical take that explains where capabilities change, not just
+  who won. Deep-task, long-context, and context-rot analysis is valuable
+  when it separates simple retrieval from chained reasoning and shows both
+  new capabilities and remaining failures.
+- Comparisons across both time and current leaders: predecessor results
+  show improvement over time, while current leading models and strong
+  reference systems establish the frontier. Older models in this kind of
+  longitudinal design are not obsolete-baseline cherry-picking when full
+  results, current comparators, and limitations are visible.
+- Maintainer-selected example (2027-01-01): [Mastra's Jev 1.16 and Gemini
+  Decision 2 analysis](https://mastra.ai/research/decision-models-pareto-frontier)
+  uses eight task sets and 1,100 questions to examine deeper chained tasks
+  and context rot, measures the new models' gains over earlier decision
+  models, and compares them with leading decision and LLM references. Full
+  accuracy, cost, and latency tables plus explicit one-run and small-sample
+  limitations make the claims inspectable.
+
 Tier 2, vendor primary sources, only after critical vetting:
 
 - Judge a vendor's own piece on its substance, not its logo. A launch post
@@ -52,6 +71,18 @@ Avoid:
   over real substance; no benchmark table or methodology disclosure
   overrides this (maintainer rule, 2026-09-24)
 - SEO aggregators and content farms that re-litigate vendor-reported numbers without independent testing
+- Cherry-picked comparisons against obsolete models. Reject articles that
+  use older baselines or saturated benchmarks to imply frontier parity,
+  isolate one benchmark win without showing current leading models, or
+  rely on linked result tables filled with outdated or obsolete entries.
+  First-hand measurements do not make misleading comparator selection
+  acceptable (maintainer rule, 2027-01-01). Specifically skip Fireworks'
+  [Kimi K3.2 Flash article](https://fireworks.ai/blog/kimi-k3-2-flash-fireworks):
+  it mostly compared K3.2 Flash with older K3 rather than K3.1 Pro, used
+  the saturated DeepSWE benchmark, and highlighted one win over Gemini 4
+  Carbon without a table of current leading models; its linked Harvey LAB
+  table also contained many outdated and obsolete models. This is not a
+  Fireworks-wide veto and does not affect the Kimi K3.2 Flash data row.
 - Political or geopolitical angles, and AGI or cyber hype without data behind it
 
 Prefer omission over guessing. When an article's credibility is borderline,
